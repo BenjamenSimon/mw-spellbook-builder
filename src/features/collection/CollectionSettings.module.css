@@ -1,0 +1,101 @@
+.dialog {
+  max-width: min(90vw, 480px);
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+.intro {
+  margin-block-end: var(--space-md);
+  color: var(--color-text-body);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+}
+
+.group {
+  margin-block-end: var(--space-md);
+}
+
+.groupLabel {
+  margin-block-end: var(--space-xs);
+  padding-bottom: var(--space-2xs);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: var(--border-divider);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-2xs);
+}
+
+.row + .row {
+  border-top: var(--border-divider);
+}
+
+.productName {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-body);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.stepBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-md);
+  background: var(--color-surface-raised);
+  border: var(--border-width, 1px) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+
+.stepBtn:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.stepBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.count {
+  min-width: 1.5rem;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.resetBtn {
+  display: block;
+  margin-block-start: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.resetBtn:hover {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}

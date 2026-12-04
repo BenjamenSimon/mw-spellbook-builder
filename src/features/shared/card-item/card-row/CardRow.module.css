@@ -4,7 +4,6 @@
   border-bottom: var(--border-divider);
 }
 
-/* Before the in-spellbook wash, which wins on the same specificity. */
 .row:nth-child(even) {
   background: var(--color-surface-faint);
 }
@@ -39,7 +38,6 @@
   outline-offset: calc(-1 * var(--focus-ring-offset));
 }
 
-/* Larger than the details line below it. */
 .name {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
@@ -58,6 +56,18 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
+}
+
+/* Owned vs used count shown when collection is configured. */
+.owned {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+  white-space: nowrap;
+}
+
+.owned[data-over-limit="true"] {
+  color: var(--color-error);
+  font-weight: var(--font-weight-semibold);
 }
 
 .expanded {
@@ -79,8 +89,6 @@
   width: var(--card-full-width);
 }
 
-/* A sideways card gives up width to the text on a narrow screen, down to an
-   upright card's width. */
 .imageButton[data-landscape="true"] {
   flex-shrink: 1;
   width: var(--card-full-width-landscape);
@@ -122,4 +130,37 @@
 .problem {
   color: var(--color-error);
   font-size: var(--font-size-sm);
+}
+
+.errataBadge {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-semibold);
+  background: color-mix(in srgb, var(--color-gold, goldenrod) 20%, transparent);
+  border: 1px solid var(--color-gold, goldenrod);
+  border-radius: 3px;
+}
+
+.costBreakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.costCharge {
+  display: block;
+}
+
+.costLabel {
+  color: var(--color-text-dim);
+}
+
+.costTotal {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.15em;
+  margin-top: 0.1em;
 }
