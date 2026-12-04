@@ -45,12 +45,34 @@
 }
 
 .load:hover .name,
-.delete:hover {
+.delete:hover,
+.deduct:hover {
   color: var(--color-accent);
 }
 
 .load:focus-visible,
-.delete:focus-visible {
+.delete:focus-visible,
+.deduct:focus-visible {
   outline: var(--focus-ring);
   outline-offset: calc(-1 * var(--focus-ring-offset));
+}
+
+/* Deduct toggle: shown only when collection tracking is active. */
+.deduct {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--duration-fast);
+}
+
+.deduct[aria-pressed="true"] {
+  color: var(--color-accent);
 }
