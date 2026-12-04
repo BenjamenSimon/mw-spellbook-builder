@@ -23,6 +23,26 @@
 }
 
 .popoverTerm {
+  display: block;
   color: var(--color-text-strong);
   font-weight: var(--font-weight-semibold);
+  margin-block-start: 0.1em;
+}
+
+/* Back navigation button shown when depth > 1 in the popup stack. */
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 0 0.3em;
+  font: var(--font-size-sm) / 1 inherit;
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--duration-fast);
+}
+
+.backButton:hover {
+  color: var(--color-accent);
 }
