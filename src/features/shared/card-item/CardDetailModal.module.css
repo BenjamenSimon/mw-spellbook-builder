@@ -1,0 +1,6 @@
+/* Wide enough for image + text side by side, with room for landscape cards. */
+.dialog {
+  max-width: min(90vw, 720px);
+  max-height: 90dvh;
+  overflow-y: auto;
+}
