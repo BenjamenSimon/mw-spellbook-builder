@@ -14,6 +14,11 @@ interface MageTileProps {
    * What the mage already has: a draft, saved spellbooks, or null for nothing.
    */
   badge: MageBadge | null;
+  /**
+   * False when the player owns 0 copies of this mage's source product.
+   * The tile is still selectable — just visually dimmed with a label.
+   */
+  available?: boolean;
   onSelect: (mage: Mage) => void;
   /** Opens the mage's saved spellbooks, from the badge when it counts them. */
   onOpenSaved: (mage: Mage) => void;
@@ -32,6 +37,7 @@ export const MageTile = ({
   mage,
   current,
   badge,
+  available = true,
   onSelect,
   onOpenSaved,
 }: MageTileProps) => {
@@ -57,12 +63,18 @@ export const MageTile = ({
         // Named by the mage alone; what the badge means is its description.
         aria-label={mage.name}
         aria-describedby={badge === null ? undefined : descriptionId}
+        data-unavailable={!available}
         onClick={() => onSelect(mage)}
       >
         {image ? (
           <img className={styles.image} src={image} alt="" loading="lazy" />
         ) : null}
         <span className={styles.name}>{mage.name}</span>
+        {!available ? (
+          <span className={styles.unavailableLabel} aria-hidden={true}>
+            Not owned
+          </span>
+        ) : null}
         {badge === null ? null : (
           <span id={descriptionId} hidden={true}>
             {badge.description}

@@ -1,15 +1,34 @@
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
 import { mages } from "@/data/catalog";
+import { mageProducts, PRODUCTS } from "@/data/collectionData";
 import { LoadDialog } from "@/features/shared/load-dialog/LoadDialog";
+import { isCollectionActive, useCollectionStore } from "@/store/useCollectionStore";
 import styles from "./MagePicker.module.css";
 import { MageTile } from "./mage-tile/MageTile";
 import { mageBadgeFor } from "./mageBadgeFor";
 import { useLoadSaved } from "./useLoadSaved";
 import { useMageSwitch } from "./useMageSwitch";
 
+/**
+ * Returns true when the player owns at least one copy of the mage's source
+ * product, or when no collection has been configured yet (all zeros).
+ */
+const isMageAvailable = (
+  imageCardId: string | null,
+  productCopies: number[],
+): boolean => {
+  if (!isCollectionActive(productCopies)) return true;
+  if (!imageCardId) return true;
+  const product = mageProducts[imageCardId.toLowerCase()];
+  if (!product) return true;
+  const idx = PRODUCTS.indexOf(product);
+  return idx < 0 || productCopies[idx] > 0;
+};
+
 export const MagePicker = () => {
   const { spellbook, selectMage } = useMageSwitch();
   const loadSaved = useLoadSaved();
+  const productCopies = useCollectionStore((s) => s.productCopies);
 
   return (
     <main className={styles.picker}>
@@ -21,6 +40,7 @@ export const MagePicker = () => {
             mage={mage}
             current={mage.id === spellbook.mageId}
             badge={mageBadgeFor(mage)}
+            available={isMageAvailable(mage.imageCardId, productCopies)}
             onSelect={selectMage}
             onOpenSaved={loadSaved.open}
           />

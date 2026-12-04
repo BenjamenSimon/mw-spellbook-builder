@@ -118,3 +118,33 @@
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
+
+/* Dims mages whose source product is not owned. Still fully selectable. */
+.tile[data-unavailable="true"] {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  transition:
+    opacity var(--duration-fast),
+    filter var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+.tile[data-unavailable="true"]:hover {
+  opacity: 0.7;
+  filter: grayscale(0.2);
+}
+
+.unavailableLabel {
+  position: absolute;
+  bottom: var(--space-xs);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.1em 0.5em;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-surface-scrim);
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+}
