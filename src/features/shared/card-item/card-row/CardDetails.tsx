@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
+import { schoolCharges } from "@/core/rules/cardCost";
 import type { Card } from "@/core/rules/types";
+import { spellbookMage } from "@/data/catalog";
+import { errataCardIds } from "@/data/collectionData";
 import { GlossaryText } from "@/features/shared/glossary-text/GlossaryText";
+import { useSpellbookStore } from "@/store/useSpellbookStore";
 import { ZoomableImage } from "../zoomable-image/ZoomableImage";
 import styles from "./CardRow.module.css";
 
@@ -21,11 +25,24 @@ const TraitList = ({ traits }: { traits: string[] }) =>
     </span>
   ));
 
+const MULTIPLIER_LABEL: Record<number, string> = {
+  1: "trained",
+  2: "untrained",
+  3: "opposed",
+};
+
 /**
- * The opened part of a card row: the full card image and its game text, with
- * tappable terms.
+ * The opened part of a card row or grid modal: the full card image and its game
+ * text, with tappable terms. When a mage is selected, also shows the spellbook
+ * cost breakdown. Cards with known errata show a badge.
  */
 export const CardDetails = ({ card }: { card: Card }) => {
+  const spellbook = useSpellbookStore((state) => state.spellbook);
+  const mage = spellbookMage(spellbook);
+  const charges = mage ? schoolCharges(card, mage) : [];
+  const totalPoints = charges.reduce((sum, c) => sum + c.points, 0);
+  const hasErrata = errataCardIds.has(card.id.toLowerCase());
+
   const facts = [
     ["Type", card.type],
     ["Action", card.action],
@@ -49,6 +66,14 @@ export const CardDetails = ({ card }: { card: Card }) => {
         />
       ) : null}
       <div className={styles.text}>
+        {hasErrata ? (
+          <p
+            className={styles.errataBadge}
+            title="This card has official errata — check the latest Codex for the corrected text."
+          >
+            ⚠ Errata
+          </p>
+        ) : null}
         <dl className={styles.facts}>
           {facts.map(([label = "", value = ""]) => (
             <Fact key={label} label={label}>
@@ -63,6 +88,26 @@ export const CardDetails = ({ card }: { card: Card }) => {
           {/* Expansion names, such as "Forcemaster vs Warlord", are not game
               terms. */}
           <Fact label="Expansion">{card.expansion}</Fact>
+          {charges.length > 0 ? (
+            <Fact label="SB Cost">
+              <span className={styles.costBreakdown}>
+                {charges.map((c, i) => (
+                  <span key={`${c.school}-${i}`} className={styles.costCharge}>
+                    {c.school} {c.level} × {c.multiplier}
+                    <span className={styles.costLabel}>
+                      {" "}({MULTIPLIER_LABEL[c.multiplier] ?? c.multiplier}×)
+                    </span>
+                    {" = "}{c.points} pts
+                  </span>
+                ))}
+                {charges.length > 1 ? (
+                  <span className={styles.costTotal}>
+                    Total: {totalPoints} pts
+                  </span>
+                ) : null}
+              </span>
+            </Fact>
+          ) : null}
         </dl>
         {printedText.map((text) => (
           <p key={text} className={styles.effect}>
