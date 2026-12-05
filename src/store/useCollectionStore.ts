@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { PRODUCTS, cardCopyCounts } from "@/data/collectionData";
 import { readStoredJson, writeStored } from "@/core/persistence/storage";
+import { cardCopyCounts, PRODUCTS } from "@/data/collectionData";
 
 const STORAGE_KEY = "mw-spellbook-builder:collection";
 const DEDUCT_KEY = "mw-spellbook-builder:deduct-books";
@@ -49,7 +49,9 @@ export const ownedCopies = (
   deductedFlat: Record<string, number> = {},
 ): number | null => {
   const counts = cardCopyCounts[cardId.toLowerCase()];
-  if (!counts) return null;
+  if (!counts) {
+    return null;
+  }
   const owned = counts.reduce(
     (sum, cardCount, i) => sum + cardCount * (productCopies[i] ?? 0),
     0,
