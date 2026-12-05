@@ -1,4 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": ["@cckarchev/shared/biome"]
+  "extends": ["@cckarchev/shared/biome"],
+  "files": {
+    "includes": ["**", "!scripts/*.mjs"]
+  }
 }

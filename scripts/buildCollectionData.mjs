@@ -11,7 +11,9 @@
  */
 
 import { readFileSync, writeFileSync } from "fs";
-import * as XLSX from "xlsx";
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+const XLSX = require("xlsx");
 
 const xlsxPath = process.argv[2];
 if (!xlsxPath) {
