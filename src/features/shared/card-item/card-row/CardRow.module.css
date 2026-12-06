@@ -132,6 +132,7 @@
   font-size: var(--font-size-sm);
 }
 
+/* Errata badge shown when a card has known official errata. */
 .errataBadge {
   display: inline-block;
   padding: 0.1em 0.5em;
@@ -143,6 +144,7 @@
   border-radius: 3px;
 }
 
+/* Cost breakdown shown when a mage is selected. */
 .costBreakdown {
   display: flex;
   flex-direction: column;
