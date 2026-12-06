@@ -1,6 +1,7 @@
 import type { SavedSpellbook } from "@/core/persistence/savedSpellbooks";
 import { summarizeSpellbook } from "@/core/rules/validateSpellbook";
 import { cardsById, spellbookMage } from "@/data/catalog";
+import { isCollectionActive, useCollectionStore } from "@/store/useCollectionStore";
 import { TrashIcon } from "../../TrashIcon";
 import styles from "./SavedSpellbookRow.module.css";
 
@@ -11,8 +12,16 @@ interface SavedSpellbookRowProps {
 }
 
 /**
- * One saved spellbook: load it by its name, or delete it when `onDelete` is
- * given.
+ * Stable key identifying a saved spellbook in the collection deduction store:
+ * "mageId::name".
+ */
+export const savedSpellbookKey = (saved: SavedSpellbook): string =>
+  `${saved.spellbook.mageId ?? "unknown"}::${saved.name}`;
+
+/**
+ * One saved spellbook: load it, delete it, or toggle it as "deducted" from
+ * the global collection count. The deduct toggle only appears when collection
+ * tracking is active (at least one product owned).
  */
 export const SavedSpellbookRow = ({
   savedSpellbook,
@@ -25,6 +34,13 @@ export const SavedSpellbookRow = ({
     ? summarizeSpellbook(spellbook, mage, cardsById).points
     : 0;
 
+  const productCopies = useCollectionStore((s) => s.productCopies);
+  const collectionActive = isCollectionActive(productCopies);
+  const toggleDeduct = useCollectionStore((s) => s.toggleDeduct);
+  const isDeducted = useCollectionStore((s) => s.isDeducted);
+  const key = savedSpellbookKey(savedSpellbook);
+  const deducted = isDeducted(key);
+
   return (
     <li className={styles.row}>
       <button
@@ -35,6 +51,21 @@ export const SavedSpellbookRow = ({
         <span className={styles.name}>{name}</span>
         <span className={styles.points}>{points} pts</span>
       </button>
+      {collectionActive ? (
+        <button
+          type="button"
+          className={styles.deduct}
+          aria-pressed={deducted}
+          title={
+            deducted
+              ? "Stop deducting this spellbook from your collection"
+              : "Deduct this spellbook's cards from your available collection"
+          }
+          onClick={() => toggleDeduct(key, spellbook.counts)}
+        >
+          {deducted ? "−" : "○"}
+        </button>
+      ) : null}
       {onDelete ? (
         <button
           type="button"
