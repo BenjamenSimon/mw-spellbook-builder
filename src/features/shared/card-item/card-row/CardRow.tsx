@@ -63,7 +63,7 @@ export const CardRow = memo(
             ) : null}
           </button>
           <span className={styles.points}>{points} pts</span>
-          {owned !== null ? (
+          {owned === null ? null : (
             <span
               className={styles.owned}
               data-over-limit={overLimit}
@@ -71,7 +71,7 @@ export const CardRow = memo(
             >
               {count}/{owned}
             </span>
-          ) : null}
+          )}
           <CardStepper
             card={card}
             count={count}

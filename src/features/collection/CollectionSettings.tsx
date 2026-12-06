@@ -1,6 +1,9 @@
 import { Dialog } from "@/components/dialog/Dialog";
 import { PRODUCTS } from "@/data/collectionData";
-import { isCollectionActive, useCollectionStore } from "@/store/useCollectionStore";
+import {
+  isCollectionActive,
+  useCollectionStore,
+} from "@/store/useCollectionStore";
 import styles from "./CollectionSettings.module.css";
 
 interface CollectionSettingsProps {
@@ -8,19 +11,23 @@ interface CollectionSettingsProps {
   onClose: () => void;
 }
 
+// Product index boundaries — these are positional in the xlsx column order,
+// so they are named constants rather than inline magic numbers.
+const ARENA_PRODUCT_COUNT = 12; // Core Set … Lost Grimoire Vol. 2
+const PROMO_INDEX = 12;
+const ACADEMY_START_INDEX = 13;
+
+const ARENA_INDICES = Array.from({ length: ARENA_PRODUCT_COUNT }, (_, i) => i);
+const PROMO_INDICES = [PROMO_INDEX];
+const ACADEMY_INDICES = Array.from(
+  { length: PRODUCTS.length - ACADEMY_START_INDEX },
+  (_, i) => i + ACADEMY_START_INDEX,
+);
+
 const PRODUCT_GROUPS: { label: string; indices: number[] }[] = [
-  {
-    label: "Core & Standalone Arena",
-    indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-  },
-  {
-    label: "Promos",
-    indices: [12],
-  },
-  {
-    label: "Mage Wars Academy",
-    indices: [13, 14, 15, 16, 17, 18, 19, 20, 21],
-  },
+  { label: "Core & Standalone Arena", indices: ARENA_INDICES },
+  { label: "Promos", indices: PROMO_INDICES },
+  { label: "Mage Wars Academy", indices: ACADEMY_INDICES },
 ];
 
 const MAX_COPIES = 4;
@@ -30,7 +37,10 @@ const MAX_COPIES = 4;
  * they own. Used to show owned vs. used counts per card and dim mages whose
  * source product is at 0 copies.
  */
-export const CollectionSettings = ({ open, onClose }: CollectionSettingsProps) => {
+export const CollectionSettings = ({
+  open,
+  onClose,
+}: CollectionSettingsProps) => {
   const productCopies = useCollectionStore((s) => s.productCopies);
   const setProductCopies = useCollectionStore((s) => s.setProductCopies);
   const reset = useCollectionStore((s) => s.reset);
@@ -53,29 +63,18 @@ export const CollectionSettings = ({ open, onClose }: CollectionSettingsProps) =
           <h3 className={styles.groupLabel}>{group.label}</h3>
           {group.indices.map((idx) => (
             <div key={idx} className={styles.row}>
-              <label
-                className={styles.productName}
-                htmlFor={`product-${idx}`}
-              >
-                {PRODUCTS[idx]}
-              </label>
+              <span className={styles.productName}>{PRODUCTS[idx]}</span>
               <div className={styles.stepper}>
                 <button
                   type="button"
                   className={styles.stepBtn}
                   disabled={productCopies[idx] === 0}
                   aria-label={`Remove a copy of ${PRODUCTS[idx]}`}
-                  onClick={() =>
-                    setProductCopies(idx, productCopies[idx] - 1)
-                  }
+                  onClick={() => setProductCopies(idx, productCopies[idx] - 1)}
                 >
                   −
                 </button>
-                <span
-                  id={`product-${idx}`}
-                  className={styles.count}
-                  aria-label={`${productCopies[idx]} copies of ${PRODUCTS[idx]}`}
-                >
+                <span className={styles.count} aria-hidden={true}>
                   {productCopies[idx]}
                 </span>
                 <button
@@ -83,9 +82,7 @@ export const CollectionSettings = ({ open, onClose }: CollectionSettingsProps) =
                   className={styles.stepBtn}
                   disabled={productCopies[idx] >= MAX_COPIES}
                   aria-label={`Add a copy of ${PRODUCTS[idx]}`}
-                  onClick={() =>
-                    setProductCopies(idx, productCopies[idx] + 1)
-                  }
+                  onClick={() => setProductCopies(idx, productCopies[idx] + 1)}
                 >
                   +
                 </button>
