@@ -11,6 +11,7 @@ import { ManaCurve } from "./mana-curve/ManaCurve";
 import styles from "./SpellbookStats.module.css";
 import { StatNote } from "./stat-note/StatNote";
 import { StatSection } from "./stat-section/StatSection";
+import { TokenTracker } from "./TokenTracker";
 
 interface SpellbookStatsProps {
   spellbook: Spellbook;
@@ -61,6 +62,9 @@ export const SpellbookStats = ({ spellbook, mage }: SpellbookStatsProps) => {
       </StatSection>
       <StatSection title="Attacks">
         <AttacksStat attacks={stats.attacks} />
+      </StatSection>
+      <StatSection title="Tokens needed">
+        <TokenTracker spellbook={spellbook} />
       </StatSection>
     </div>
   );

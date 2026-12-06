@@ -1,0 +1,46 @@
+.tracker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-dim);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.token {
+  padding: 0.2em 0.6em;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-surface-raised);
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+/* Always-needed tokens are shown with less visual weight. */
+.token[data-always="true"] {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular, 400);
+  border-style: dashed;
+}
+
+.none {
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+}
