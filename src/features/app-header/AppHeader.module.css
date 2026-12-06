@@ -5,10 +5,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  /*
-   * The content alone holds a touch target, padding aside, so the header keeps
-   * its height without the Quick reference button too.
-   */
   box-sizing: content-box;
   min-height: var(--touch-target);
   padding-block: var(--space-sm);
@@ -48,6 +44,13 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+/* Groups the right-side action buttons together. */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 /* A quiet button at the right. */
 .reference {
   display: flex;
@@ -60,7 +63,9 @@
   padding-inline: var(--space-sm);
   color: var(--color-text-body);
   text-decoration: none;
+  background: none;
   border: var(--border-default);
+  cursor: pointer;
   transition:
     color var(--duration-fast),
     border-color var(--duration-fast);
@@ -89,7 +94,6 @@
     height: var(--font-size-xl);
   }
 
-  /* Only the icon fits; the label stays as the button's name. */
   .reference {
     padding-inline: 0;
   }
