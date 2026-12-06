@@ -32,7 +32,18 @@
   width: 100%;
 }
 
+/* Reset button chrome so the image fills its container exactly. */
+.imageButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 .image {
+  display: block;
   width: 100%;
 }
 
