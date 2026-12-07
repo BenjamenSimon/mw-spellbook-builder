@@ -20,6 +20,7 @@ const SECTION_HEADINGS = [
   "By level",
   "Actions",
   "Attacks",
+  "Tokens needed",
 ];
 
 const renderStats = (spellbook: Spellbook) => {

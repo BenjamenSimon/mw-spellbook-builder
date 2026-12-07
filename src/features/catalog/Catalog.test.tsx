@@ -281,7 +281,7 @@ describe("Catalog grid tiles", () => {
     await showGrid();
     await openSection("Attack");
     await userEvent.click(
-      screen.getByRole("button", { name: "Enlarge Fireball" }),
+      screen.getByRole("button", { name: "View Fireball details" }),
     );
 
     expect(
