@@ -336,15 +336,21 @@ for (const id of MAGE_IMAGE_IDS) {
 }
 
 // --- Errata List sheet ---
+// The "Errata?" column marks errata in print. "LG2 Planned Errata" is a separate
+// column for changes planned in the unreleased Lost Grimoire Vol. 2; those are
+// not errata yet, so they are ignored here.
 const errataRows = rows("Errata List");
+const errataColumn = errataRows[0].map(clean).indexOf("Errata?");
+if (errataColumn < 0) {
+  throw new Error('The Errata List sheet has no "Errata?" column');
+}
 const errataCardIds = new Set();
 const cardsById = new Map(cards.map((c) => [c.id.toLowerCase(), c]));
 
 for (const row of errataRows.slice(1)) {
   const name = row[1];
   if (!name || name === "Total Card Copies") continue;
-  const errataFlag = row[25];
-  if (!errataFlag) continue;
+  if (!row[errataColumn]) continue;
   const guid = nameToGuid.get(name.trim());
   if (guid && cardsById.has(guid)) {
     errataCardIds.add(guid);

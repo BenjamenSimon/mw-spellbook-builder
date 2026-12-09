@@ -1,5 +1,5 @@
 import { cards, magesById } from "@/data/catalog";
-import { PRODUCTS } from "@/data/collectionData";
+import { errataCardIds, PRODUCTS } from "@/data/collectionData";
 import { mageProvenanceFor } from "@/data/provenance";
 import { ownedCopies } from "@/store/useCollectionStore";
 
@@ -96,5 +96,27 @@ describe("owned copies across sets", () => {
   it("adds the copies from every owned product that holds the card", () => {
     expect(ownedCopies(idOf("Dispel"), owned)).toBe(15);
     expect(ownedCopies(idOf("Dissolve"), owned)).toBe(14);
+  });
+});
+
+describe("errata flags", () => {
+  const flagged = (name: string) =>
+    named(name).some((card) => errataCardIds.has(card.id.toLowerCase()));
+
+  it("flags cards with an errata in print", () => {
+    // The yellow marks on spellbookbuilder.com agree.
+    for (const name of ["Decoy", "Tanglevine", "Force Push"]) {
+      expect(flagged(name), name).toBe(true);
+    }
+  });
+
+  it("does not flag cards whose errata is only planned for Lost Grimoire Vol. 2", () => {
+    for (const name of ["Killer Bees", "Alluring Orchid"]) {
+      expect(flagged(name), name).toBe(false);
+    }
+  });
+
+  it("does not flag a card with no errata", () => {
+    expect(flagged("Fireball")).toBe(false);
   });
 });
