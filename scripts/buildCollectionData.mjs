@@ -1,6 +1,10 @@
 /**
- * Extracts copy counts, mage→product mapping, and errata flags from
- * sjsujt's Card List v4.xlsx and writes src/data/collectionData.json.
+ * Builds two data files from sjsujt's Mage Wars Arena Card List v4.xlsx:
+ *
+ *   src/data/collectionData.json  copies of each card per product (for the
+ *                                 collection tracker) and the errata flags
+ *   src/data/provenance.json      the products each card and mage appears in,
+ *                                 whether it was ever printed, and the source
  *
  * Usage:
  *   node scripts/buildCollectionData.mjs <path-to-xlsx>
@@ -8,6 +12,17 @@
  * The xlsx is available at:
  *   https://boardgamegeek.com/files/thing/101721  (requires free BGG login)
  *   Filename: Mage_Wars_Arena__Card_List_v4.xlsx
+ *
+ * Cards are matched to the spreadsheet by name, not only by OCTGN id: the
+ * spreadsheet records copies against one id per printing, while the module
+ * uses another id for the same card, and matching by id alone left about a
+ * hundred cards without counts. Arena and Academy versions of a name are kept
+ * apart. See issues #3 (set labels) and #6 (ownership counts).
+ *
+ * A card's sets come from, in order of trust: the spreadsheet's copy counts,
+ * the product its printed card code belongs to, the OCTGN set it is filed
+ * under. A card in none of these is "unknown"; a card only planned for the
+ * unreleased Lost Grimoire Vol. 2 is "concept".
  */
 
 import { readFileSync, writeFileSync } from "fs";
@@ -21,7 +36,8 @@ if (!xlsxPath) {
   process.exit(1);
 }
 
-const OUTPUT_PATH = "src/data/collectionData.json";
+const COLLECTION_PATH = "src/data/collectionData.json";
+const PROVENANCE_PATH = "src/data/provenance.json";
 
 // Product names matching xlsx columns F–AA (indices 5–26).
 // Must stay in sync with the xlsx column order.
@@ -37,7 +53,7 @@ const PRODUCTS = [
   "Battlegrounds: Domination", // N col 13
   "Paladin vs Siren",       // O col 14
   "Lost Grimoire",          // P col 15
-  "Lost Grimoire Vol. 2",   // Q col 16
+  "Lost Grimoire Vol. 2",   // Q col 16 (not on sale: the sheet says "Upcoming")
   "Promo",                  // R col 17
   "Academy Core Set",       // S col 18
   "Academy Priestess",      // T col 19
@@ -49,10 +65,16 @@ const PRODUCTS = [
   "Academy Necromancer",    // Z col 25
   "Academy Monk",           // AA col 26
 ];
+const FIRST_PRODUCT_COL = 5;
+const LG2 = "Lost Grimoire Vol. 2";
+const PROMO = "Promo";
+const LG2_INDEX = PRODUCTS.indexOf(LG2);
+const PROMO_INDEX = PRODUCTS.indexOf(PROMO);
+const isAcademyProduct = (name) => name.startsWith("Academy");
 
 // Mage image card IDs from src/data/mages.ts. Used to identify mage rows
-// in the xlsx and build the mage→product mapping.
-const MAGE_IMAGE_IDS = new Set([
+// in the xlsx and build the mage provenance.
+const MAGE_IMAGE_IDS = [
   "4208e1b0-b570-42de-9e62-5ce15b97b91e",
   "11f1c87f-9858-4720-8383-358000f66fe5",
   "2253ac7a-0146-4022-bd2e-4f5403ad8e1d",
@@ -71,73 +93,252 @@ const MAGE_IMAGE_IDS = new Set([
   "30a60bad-bf32-46a2-a69e-e949d288b7ac",
   "6d6d6058-2d93-4146-9661-84824315e18a",
   "16d22e1d-f763-40ca-9158-da704aafc43f",
-]);
+];
+const MAGE_ID_SET = new Set(MAGE_IMAGE_IDS);
 
-// Mages not in the xlsx mage rows — manually mapped to their source product.
-const MANUAL_MAGE_PRODUCTS = {
-  "11f1c87f-9858-4720-8383-358000f66fe5": "Promo",             // Sistarran Wizard
-  "e7b094ae-8d94-4bda-81a5-73c11012ee52": "Druid vs Necromancer", // Adramelech Warlock
-  "d3c7466b-2e15-436b-a6e8-799aa7132136": "Paladin vs Siren",  // Salenia Forcemaster
-  "6d6d6058-2d93-4146-9661-84824315e18a": "Academy Elementalist", // Elementalist
-  "16d22e1d-f763-40ca-9158-da704aafc43f": "Academy Monk",      // Monk
-};
+// The OCTGN set a card is filed under (spreadsheet "Card Stats" sheet) → the
+// product it belongs to. "Lost Grimoire 2" is the planned, unreleased set.
+const OCTGN_SET_PRODUCTS = [
+  [/^core set/i, "Core Set"],
+  [/^paladin vs/i, "Paladin vs Siren"],
+  [/^forcemaster vs/i, "Forcemaster vs Warlord"],
+  [/^druid vs/i, "Druid vs Necromancer"],
+  [/^academy core set/i, "Academy Core Set"],
+  [/^forged in fire/i, "Forged in Fire"],
+  [/^warlock expansion/i, "Academy Warlock"],
+  [/^lost grimoire vol\. i$/i, "Lost Grimoire"],
+  [/^forcemaster expansion/i, "Academy Forcemaster"],
+  [/^warlord expansion/i, "Academy Warlord"],
+  [/^battlegrounds/i, "Battlegrounds: Domination"],
+  [/^necromancer expansion/i, "Academy Necromancer"],
+  [/^elementalist expansion/i, "Academy Elementalist"],
+  [/^conquest of/i, "Conquest of Kumanjaro"],
+  [/^priestess expansion/i, "Academy Priestess"],
+  [/^monk expansion/i, "Academy Monk"],
+  [/^druid expansion/i, "Academy Druid"],
+];
+const isPlannedSet = (name) => /^lost grimoire (2|vol\. 2)/i.test(name);
+const productForOctgnSet = (name) =>
+  OCTGN_SET_PRODUCTS.find(([pattern]) => pattern.test(name))?.[1] ?? null;
+
+// The printed card code (as in the card footer) → the product it belongs to.
+// Only a fallback for cards whose copies the spreadsheet does not list.
+const CODE_PRODUCTS = [
+  [/^MWPROMO/, PROMO],
+  [/^MWAPROMO/, PROMO],
+  [/^MW1/, "Core Set"],
+  [/^MWSTX1/, "Conquest of Kumanjaro"],
+  [/^MWSTX2/, "Forged in Fire"],
+  [/^MWB[DG]1/, "Battlegrounds: Domination"],
+  [/^LG\d/, "Lost Grimoire"],
+  [/^PS[A-Z]\d/, "Paladin vs Siren"],
+  [/^DN[A-Z]\d/, "Druid vs Necromancer"],
+  [/^FW[A-Z]\d/, "Forcemaster vs Warlord"],
+  [/^MWA0/, "Academy Core Set"],
+  [/^MWAPR/, "Academy Priestess"],
+  [/^MWAWL/, "Academy Warlock"],
+  [/^MWAFM/, "Academy Forcemaster"],
+  [/^MWAWD/, "Academy Warlord"],
+  [/^MWAEL/, "Academy Elementalist"],
+  [/^MWADR/, "Academy Druid"],
+  [/^MWANM/, "Academy Necromancer"],
+  [/^MWAMK/, "Academy Monk"],
+];
+const productForCode = (code) =>
+  CODE_PRODUCTS.find(([pattern]) => pattern.test(code))?.[1] ?? null;
+const codePrefix = (code) =>
+  code ? (code.match(/^(MWPROMO|[A-Za-z]+\d?)/)?.[1] ?? "?") : "(none)";
+
+const clean = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
+const nameKey = (v) =>
+  clean(v).toLowerCase().replace(/[’'`´]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const guidOf = (v) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+const isGuid = (g) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-/.test(g);
 
 const wb = XLSX.readFile(xlsxPath, { cellDates: false, raw: true });
+const rows = (sheet) =>
+  XLSX.utils.sheet_to_json(wb.Sheets[sheet], { header: 1, defval: null, raw: true });
 
-// --- OCTGN List: build name → GUID map ---
-const octgnSheet = wb.Sheets["OCTGN List"];
-const octgnRows = XLSX.utils.sheet_to_json(octgnSheet, { header: 1, defval: null });
+// --- OCTGN List: name → GUID map (for the errata sheet) and set per GUID ---
+const octgnRows = rows("OCTGN List");
 const nameToGuid = new Map();
+const octgnSetByGuid = new Map();
 // Row 0 is a version row, row 1 is headers, data starts at row 2
 for (const row of octgnRows.slice(2)) {
   const name = row[0], guid = row[1];
   if (name && guid && typeof guid === "string" && guid.length > 10) {
     if (!nameToGuid.has(name.trim())) nameToGuid.set(name.trim(), guid.trim().toLowerCase());
+    const g = guidOf(guid);
+    if (!octgnSetByGuid.has(g) && clean(row[2])) octgnSetByGuid.set(g, clean(row[2]));
   }
 }
 console.log(`OCTGN name→GUID map: ${nameToGuid.size} entries`);
 
-// --- Load cards.json for GUID validation ---
+// --- Card Stats: OCTGN set and printed code per GUID ---
+const statsRows = rows("Card Stats");
+const statsHeader = statsRows[1].map(clean);
+const iSet = statsHeader.indexOf("Set");
+const iCode = statsHeader.indexOf("Card Id");
+const statsCodeByGuid = new Map();
+for (const row of statsRows.slice(2)) {
+  const g = guidOf(row[0]);
+  if (!isGuid(g)) continue;
+  if (clean(row[iSet])) octgnSetByGuid.set(g, clean(row[iSet]));
+  if (clean(row[iCode]) && clean(row[iCode]) !== "NA") statsCodeByGuid.set(g, clean(row[iCode]));
+}
+
+// --- Load cards.json ---
 const cards = JSON.parse(readFileSync("src/data/cards.json", "utf8"));
-const cardsById = new Map(cards.map(c => [c.id.toLowerCase(), c]));
-console.log(`Cards in app: ${cardsById.size}`);
+console.log(`Cards in app: ${cards.length}`);
 
-// --- All Cards sheet: copy counts + mage products ---
-const allSheet = wb.Sheets["All Cards"];
-const allRows = XLSX.utils.sheet_to_json(allSheet, { header: 1, defval: null, raw: true });
+// --- All Cards sheet: one row per OCTGN id, copies per product ---
+const sideOf = (counts, printedId) => {
+  const academy = counts.some((c, i) => c > 0 && isAcademyProduct(PRODUCTS[i]));
+  const arena = counts.some(
+    (c, i) => c > 0 && !isAcademyProduct(PRODUCTS[i]) && i !== PROMO_INDEX,
+  );
+  if (academy && arena) return "both";
+  if (academy) return "academy";
+  if (arena) return "arena";
+  if (counts[PROMO_INDEX] > 0) return printedId.startsWith("MWAPROMO") ? "academy" : "arena";
+  return "none";
+};
 
-const cardCopyCounts = {};
-const mageProducts = { ...MANUAL_MAGE_PRODUCTS };
-
-for (const row of allRows.slice(2)) {
-  if (!row[0]) continue;
-  const guid = typeof row[0] === "string" ? row[0].trim().toLowerCase() : null;
-  if (!guid || guid.length < 30) continue;
-
+const sheetRowByGuid = new Map();
+const sheetRowsByName = new Map();
+for (const row of rows("All Cards").slice(2)) {
+  const guid = guidOf(row[0]);
+  if (!isGuid(guid)) continue;
   const counts = PRODUCTS.map((_, i) => {
-    const v = row[5 + i];
+    const v = row[FIRST_PRODUCT_COL + i];
     return typeof v === "number" && v > 0 ? Math.round(v) : 0;
   });
+  const printedId = clean(row[3]);
+  const sheetRow = {
+    guid,
+    name: clean(row[2]),
+    type: clean(row[1]),
+    printedId: printedId === "NA" ? "" : printedId,
+    counts,
+    side: sideOf(counts, printedId),
+  };
+  sheetRowByGuid.set(guid, sheetRow);
+  if (MAGE_ID_SET.has(guid) || sheetRow.side === "none") continue;
+  const key = nameKey(sheetRow.name);
+  if (!sheetRowsByName.has(key)) sheetRowsByName.set(key, []);
+  sheetRowsByName.get(key).push(sheetRow);
+}
 
-  if (MAGE_IMAGE_IDS.has(guid)) {
-    if (!mageProducts[guid]) {
-      const firstIdx = counts.findIndex(c => c > 0);
-      if (firstIdx >= 0) mageProducts[guid] = PRODUCTS[firstIdx];
-    }
-    continue;
+const familyRows = (card) => {
+  const family = new Set();
+  for (const r of sheetRowsByName.get(nameKey(card.name)) ?? []) {
+    if (r.side === "both" || r.side === card.format) family.add(r);
+  }
+  const own = sheetRowByGuid.get(card.id.toLowerCase());
+  if (own) family.add(own);
+  return [...family];
+};
+
+const statusOf = (sets, planned) => {
+  if (sets.length > 0) return sets.every((s) => s === PROMO) ? "promo" : "printed";
+  return planned ? "concept" : "unknown";
+};
+
+// --- One entry per app card ---
+const cardCopyCounts = {};
+const provenanceCards = {};
+const stats = {
+  bySource: {},
+  byStatus: {},
+  overlaps: [],
+  typeConflicts: [],
+  codeDisagrees: [],
+  unmappedPrefixes: {},
+};
+const bump = (obj, key) => {
+  obj[key] = (obj[key] ?? 0) + 1;
+};
+
+for (const card of cards) {
+  const id = card.id.toLowerCase();
+  const family = familyRows(card);
+  const counts = PRODUCTS.map((_, i) => family.reduce((sum, r) => sum + r.counts[i], 0));
+
+  // Diagnostics: the same product counted by two sibling rows, or siblings
+  // that are not the same kind of card.
+  const overlapping = PRODUCTS.filter((_, i) => family.filter((r) => r.counts[i] > 0).length > 1);
+  if (overlapping.length > 0) stats.overlaps.push(`${card.name} (${overlapping.join(", ")})`);
+  if (new Set(family.map((r) => r.type)).size > 1) stats.typeConflicts.push(card.name);
+
+  const octgnSet = octgnSetByGuid.get(id) ?? "";
+  const printedCode =
+    family.find((r) => r.guid === id && r.printedId)?.printedId ||
+    family.find((r) => r.printedId)?.printedId ||
+    statsCodeByGuid.get(id) ||
+    "";
+  const codeProduct = productForCode(printedCode);
+  if (printedCode && !codeProduct) bump(stats.unmappedPrefixes, codePrefix(printedCode));
+
+  let sets = PRODUCTS.filter((p, i) => p !== LG2 && counts[i] > 0);
+  let source = sets.length > 0 ? "copies" : "none";
+  if (sets.length === 0 && codeProduct) {
+    sets = [codeProduct];
+    source = "code";
+  }
+  if (sets.length === 0 && productForOctgnSet(octgnSet)) {
+    sets = [productForOctgnSet(octgnSet)];
+    source = "octgn";
+  }
+  if (source === "copies" && codeProduct === PROMO && !sets.includes(PROMO)) {
+    // Reprinted in a later product, but first printed as a promo.
+    sets = PRODUCTS.filter((p) => p === PROMO || sets.includes(p));
+    source = "copies+code";
+  }
+  if (source === "copies" && codeProduct && !sets.includes(codeProduct)) {
+    stats.codeDisagrees.push(`${card.name}: copies ${sets.join("/")} vs code ${printedCode}`);
   }
 
-  if (!cardsById.has(guid)) continue;
-  if (!counts.some(c => c > 0)) continue;
-  cardCopyCounts[guid] = counts;
+  const planned = isPlannedSet(octgnSet) || counts[LG2_INDEX] > 0;
+  const status = statusOf(sets, planned);
+  bump(stats.bySource, source);
+  bump(stats.byStatus, status);
+
+  provenanceCards[id] = {
+    sets,
+    plannedIn: planned ? [LG2] : [],
+    status,
+    source,
+    code: printedCode,
+  };
+  if (counts.some((c) => c > 0)) cardCopyCounts[id] = counts;
 }
 console.log(`Card copy counts: ${Object.keys(cardCopyCounts).length}`);
-console.log(`Mage products: ${Object.keys(mageProducts).length}`);
+
+// --- Mages: the same rules, by the id of the mage's image card ---
+const provenanceMages = {};
+for (const id of MAGE_IMAGE_IDS) {
+  const counts = sheetRowByGuid.get(id)?.counts ?? PRODUCTS.map(() => 0);
+  const octgnSet = octgnSetByGuid.get(id) ?? "";
+  let sets = PRODUCTS.filter((p, i) => p !== LG2 && counts[i] > 0);
+  let source = sets.length > 0 ? "copies" : "none";
+  if (sets.length === 0 && productForOctgnSet(octgnSet)) {
+    sets = [productForOctgnSet(octgnSet)];
+    source = "octgn";
+  }
+  const planned = isPlannedSet(octgnSet) || counts[LG2_INDEX] > 0;
+  provenanceMages[id] = {
+    sets,
+    plannedIn: planned ? [LG2] : [],
+    status: statusOf(sets, planned),
+    source,
+    code: "",
+  };
+}
 
 // --- Errata List sheet ---
-const errataSheet = wb.Sheets["Errata List"];
-const errataRows = XLSX.utils.sheet_to_json(errataSheet, { header: 1, defval: null });
+const errataRows = rows("Errata List");
 const errataCardIds = new Set();
+const cardsById = new Map(cards.map((c) => [c.id.toLowerCase(), c]));
 
 for (const row of errataRows.slice(1)) {
   const name = row[1];
@@ -159,12 +360,36 @@ for (const row of errataRows.slice(1)) {
 }
 console.log(`Errata cards: ${errataCardIds.size}`);
 
-const output = {
-  products: PRODUCTS,
-  cardCopyCounts,
-  mageProducts,
-  errataCardIds: [...errataCardIds].sort(),
-};
+// --- Write: one card per line keeps the diffs readable ---
+const oneLinePerKey = (obj) =>
+  "{\n" +
+  Object.entries(obj)
+    .map(([key, value]) => `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`)
+    .join(",\n") +
+  "\n  }";
 
-writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2) + "\n");
-console.log(`Written: ${OUTPUT_PATH} (${Math.round(JSON.stringify(output).length / 1024)} KB)`);
+writeFileSync(
+  COLLECTION_PATH,
+  `{\n  "products": ${JSON.stringify(PRODUCTS)},\n  "cardCopyCounts": ${oneLinePerKey(cardCopyCounts)},\n  "errataCardIds": ${JSON.stringify([...errataCardIds].sort())}\n}\n`,
+);
+writeFileSync(
+  PROVENANCE_PATH,
+  `{\n  "cards": ${oneLinePerKey(provenanceCards)},\n  "mages": ${oneLinePerKey(provenanceMages)}\n}\n`,
+);
+console.log(`Written: ${COLLECTION_PATH}, ${PROVENANCE_PATH}`);
+
+// --- Report ---
+const list = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ");
+console.log(`\nSets found from: ${list(stats.bySource)}`);
+console.log(`Status: ${list(stats.byStatus)}`);
+console.log(`Mage status: ${list(Object.values(provenanceMages).reduce((o, m) => (bump(o, m.status), o), {}))}`);
+console.log(`Printed codes with no known product: ${list(stats.unmappedPrefixes) || "none"}`);
+console.log(`Cards where the copy sheet and the printed code name different products: ${stats.codeDisagrees.length}`);
+for (const line of stats.codeDisagrees.slice(0, 12)) console.log(`  ${line}`);
+console.log(`Cards where sibling rows both count the same product: ${stats.overlaps.length}`);
+for (const line of stats.overlaps.slice(0, 12)) console.log(`  ${line}`);
+console.log(`Cards whose sibling rows differ in type: ${stats.typeConflicts.length} ${stats.typeConflicts.slice(0, 8).join(", ")}`);
+for (const status of ["unknown", "concept"]) {
+  const names = cards.filter((c) => provenanceCards[c.id.toLowerCase()].status === status).map((c) => c.name);
+  console.log(`${status} (${names.length}): ${names.slice(0, 40).join(", ")}`);
+}

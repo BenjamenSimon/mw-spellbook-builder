@@ -57,9 +57,9 @@ export const AppFooter = () => {
           </p>
           <p>
             The card data and images come from the community OCTGN Mage Wars
-            module and card image pack, and the expansion names from the
-            sIKE23/Mage-Wars set files. The glossary comes from the Mage Wars
-            Codex.
+            module and card image pack, and the sets each card appears in from
+            the community Card List spreadsheet on BoardGameGeek. The glossary
+            comes from the Mage Wars Codex.
           </p>
           <p>
             The rulebook, Codex and rules supplement are published by Arcane

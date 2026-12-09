@@ -14,12 +14,6 @@ export const PRODUCTS: string[] = rawData.products;
 export const cardCopyCounts: Record<string, number[]> = rawData.cardCopyCounts;
 
 /**
- * Mage image card GUID (lowercase) → product name the mage comes from.
- * Used to dim mages on the picker when their set is not owned.
- */
-export const mageProducts: Record<string, string> = rawData.mageProducts;
-
-/**
  * Card GUIDs (lowercase) that have official errata per the Codex.
  * Source: sjsujt's Card List v4.xlsx, "Errata List" sheet.
  */

@@ -7,6 +7,7 @@ import {
 } from "@/store/useCollectionStore";
 import { CardStepper } from "../CardStepper";
 import type { CardEntryProps } from "../cardEntryProps";
+import { StatusBadge } from "../StatusBadge";
 import { CardDetails } from "./CardDetails";
 import styles from "./CardRow.module.css";
 
@@ -52,7 +53,10 @@ export const CardRow = memo(
             <span className={styles.name} data-card-name={true}>
               {card.name}
             </span>
-            <span className={styles.details}>{details}</span>
+            <span className={styles.details}>
+              {details}
+              <StatusBadge status={card.status} />
+            </span>
             {problem === null ? null : (
               <span className={styles.problem}>{problem}</span>
             )}

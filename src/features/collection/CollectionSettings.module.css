@@ -99,3 +99,22 @@
   color: var(--color-error);
   border-color: var(--color-error);
 }
+
+.hint {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted, #9a9a9a);
+  font-size: var(--font-size-sm);
+}
+
+.option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+
+.optionNote {
+  color: var(--color-text-muted, #9a9a9a);
+  font-size: var(--font-size-sm);
+}

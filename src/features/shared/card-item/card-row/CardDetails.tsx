@@ -5,6 +5,7 @@ import { spellbookMage } from "@/data/catalog";
 import { errataCardIds } from "@/data/collectionData";
 import { GlossaryText } from "@/features/shared/glossary-text/GlossaryText";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
+import { StatusBadge } from "../StatusBadge";
 import { ZoomableImage } from "../zoomable-image/ZoomableImage";
 import styles from "./CardRow.module.css";
 
@@ -24,6 +25,32 @@ const TraitList = ({ traits }: { traits: string[] }) =>
       <GlossaryText text={trait} />
     </span>
   ));
+
+/**
+ * Every product the card was printed in. A card no source places in a product
+ * says so, and so does one that was only ever planned.
+ */
+const CardSets = ({ card }: { card: Card }) => {
+  const planned = card.plannedIn.join(", ");
+
+  if (card.sets.length > 0) {
+    return (
+      <>
+        {card.sets.join(", ")}
+        {planned === "" ? null : <span> (also planned for {planned})</span>}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <StatusBadge status={card.status} />{" "}
+      {card.status === "concept"
+        ? "Never printed; planned for " + planned
+        : "No source places this card in a product"}
+    </>
+  );
+};
 
 const MULTIPLIER_LABEL: Record<number, string> = {
   1: "trained",
@@ -85,9 +112,10 @@ export const CardDetails = ({ card }: { card: Card }) => {
               <TraitList traits={card.traits} />
             </Fact>
           ) : null}
-          {/* Expansion names, such as "Forcemaster vs Warlord", are not game
-              terms. */}
-          <Fact label="Expansion">{card.expansion}</Fact>
+          {/* Set names, such as "Forcemaster vs Warlord", are not game terms. */}
+          <Fact label="Appears in">
+            <CardSets card={card} />
+          </Fact>
           {charges.length > 0 ? (
             <Fact label="SB Cost">
               <span className={styles.costBreakdown}>

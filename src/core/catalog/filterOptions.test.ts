@@ -9,7 +9,7 @@ const cards = [
     type: "Incantation",
     subtypes: ["Mana"],
     schools: [{ school: "Water", level: LEVEL_THREE }],
-    expansion: "Forcemaster vs Warlord",
+    sets: ["Forcemaster vs Warlord"],
   }),
   makeCard({
     type: "Attack",
@@ -18,7 +18,7 @@ const cards = [
       { school: "Air", level: 1 },
       { school: "Fire", level: 1 },
     ],
-    expansion: "Core Set",
+    sets: ["Core Set"],
   }),
 ];
 
@@ -39,5 +39,23 @@ describe("filterOptions", () => {
 
   it("lists total levels in ascending order", () => {
     expect(filterOptions(cards).levels).toEqual([LEVEL_TWO, LEVEL_THREE]);
+  });
+});
+
+describe("filterOptions expansions", () => {
+  it("lists each product once, even for cards in several, with the stand-ins last", () => {
+    const options = filterOptions([
+      makeCard({ sets: ["Forcemaster vs Warlord", "Core Set"] }),
+      makeCard({ sets: ["Core Set"] }),
+      makeCard({ sets: [], status: "unknown" }),
+      makeCard({ sets: [], status: "concept" }),
+    ]);
+
+    expect(options.expansions).toEqual([
+      "Core Set",
+      "Forcemaster vs Warlord",
+      "Not printed (concept)",
+      "Unknown set",
+    ]);
   });
 });

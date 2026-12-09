@@ -1,6 +1,7 @@
 import { totalLevel } from "@/core/rules/cardCost";
 import { isLegalFor } from "@/core/rules/legality";
 import type { Card, CardType, Mage, School } from "@/core/rules/types";
+import { cardSets } from "./cardSets";
 import { matchesQuery } from "./textSearch";
 
 /**
@@ -66,7 +67,7 @@ const matchesFilters = (card: Card, filters: CatalogFilters): boolean => {
   const matchesType = allowsAny(filters.types, [card.type]);
   const matchesSchool = allowsAny(filters.schools, schools);
   const matchesSubtype = allowsAny(filters.subtypes, card.subtypes);
-  const matchesExpansion = allowsAny(filters.expansions, [card.expansion]);
+  const matchesExpansion = allowsAny(filters.expansions, cardSets(card));
   const matchesLevel = allowsAny(filters.levels, [totalLevel(card)]);
   const matchesOnly = !filters.onlyCards || card.onlyFor !== null;
 

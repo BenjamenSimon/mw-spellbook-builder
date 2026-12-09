@@ -5,6 +5,7 @@ import {
   SCHOOLS,
   type School,
 } from "@/core/rules/types";
+import { cardSets, isStandIn } from "./cardSets";
 import { TYPE_ORDER } from "./groupByType";
 
 /**
@@ -21,6 +22,14 @@ export interface FilterOptions {
 const sortedUnique = (values: string[]): string[] =>
   [...new Set(values)].sort((left, right) => left.localeCompare(right));
 
+/** Products alphabetically, then the stand-ins for cards without a product. */
+const sortedSets = (values: string[]): string[] =>
+  [...new Set(values)].sort(
+    (left, right) =>
+      Number(isStandIn(left)) - Number(isStandIn(right)) ||
+      left.localeCompare(right),
+  );
+
 export const filterOptions = (cards: Card[]): FilterOptions => {
   const types = new Set(cards.map((card) => card.type));
   const schools = new Set(
@@ -34,7 +43,7 @@ export const filterOptions = (cards: Card[]): FilterOptions => {
     types: TYPE_ORDER.filter((type) => types.has(type)),
     schools: SCHOOLS.filter((school) => schools.has(school)),
     subtypes: sortedUnique(cards.flatMap((card) => card.subtypes)),
-    expansions: sortedUnique(cards.map((card) => card.expansion)),
+    expansions: sortedSets(cards.flatMap(cardSets)),
     levels,
   };
 };

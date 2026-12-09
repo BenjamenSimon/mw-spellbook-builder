@@ -2,6 +2,9 @@ import { XMLParser } from "fast-xml-parser";
 import { unzipSync } from "fflate";
 import type { Card, Mage } from "@/core/rules/types";
 
+/** What a deck needs of a card, so generated and catalog cards both fit. */
+type DeckLookupCard = Pick<Card, "id" | "name" | "format">;
+
 export interface DeckCard {
   id: string;
   name: string;
@@ -129,8 +132,8 @@ const resolveMage = (
 const resolveCard = (
   deckCard: DeckCard,
   fileName: string,
-  cards: readonly Card[],
-): Card => {
+  cards: readonly DeckLookupCard[],
+): DeckLookupCard => {
   const arenaCards = cards.filter((card) => card.format === "arena");
   const byId = arenaCards.find((card) => card.id === deckCard.id);
 
@@ -162,7 +165,7 @@ const resolveCard = (
 export const resolveOfficialSpellbook = (
   deck: RawDeck,
   fileName: string,
-  cards: readonly Card[],
+  cards: readonly DeckLookupCard[],
   mages: readonly Mage[],
 ): OfficialSpellbook => {
   const mage = resolveMage(deck, fileName, mages);

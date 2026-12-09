@@ -46,8 +46,15 @@ export interface Card {
   /** From an "X Only" trait, such as 'Warlock' or 'Dark Mage'. */
   onlyFor: string | null;
   format: Format;
-  /** 'Unknown' when the expansion could not be recovered. */
-  expansion: string;
+  /**
+   * The products the card was printed in, in product order; a promo counts as
+   * the product "Promo". Empty when no source places it in a product.
+   */
+  sets: string[];
+  /** Unreleased sets it is also planned for, such as Lost Grimoire Vol. 2. */
+  plannedIn: string[];
+  /** Whether it was ever printed; see CardStatus. */
+  status: CardStatus;
   manaCost: string;
   action: string;
   range: string;
@@ -65,6 +72,22 @@ export interface Card {
   /** Printed wider than tall, as walls are. */
   landscape: boolean;
 }
+
+/**
+ * Where a card stands, from src/data/provenance.json. printed: in at least one
+ * product. promo: only ever a promo. concept: only planned for a set that was
+ * never printed. unknown: no source places it anywhere.
+ */
+export type CardStatus = "printed" | "promo" | "concept" | "unknown";
+
+/**
+ * A card as the data script writes it to cards.json: without the sets and
+ * status the app adds from provenance.json, and with the expansion label the
+ * old OCTGN set files gave it, which the app no longer shows.
+ */
+export type GeneratedCard = Omit<Card, "sets" | "plannedIn" | "status"> & {
+  expansion: string;
+};
 
 export interface PartialTraining {
   school: School;

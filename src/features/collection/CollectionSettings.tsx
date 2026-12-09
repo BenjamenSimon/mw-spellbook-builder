@@ -1,9 +1,17 @@
 import { Dialog } from "@/components/dialog/Dialog";
+import {
+  CONTENT_FILTER_OPTIONS,
+  type ContentFilter,
+  isHiddenBy,
+} from "@/core/catalog/contentFilter";
+import { cards, mages } from "@/data/catalog";
 import { PRODUCTS } from "@/data/collectionData";
+import { mageProvenanceFor } from "@/data/provenance";
 import {
   isCollectionActive,
   useCollectionStore,
 } from "@/store/useCollectionStore";
+import { useDisplayStore } from "@/store/useDisplayStore";
 import styles from "./CollectionSettings.module.css";
 
 interface CollectionSettingsProps {
@@ -32,6 +40,27 @@ const PRODUCT_GROUPS: { label: string; indices: number[] }[] = [
 
 const MAX_COPIES = 4;
 
+/** What an option leaves out, such as " (hides 12 cards and 5 mages)". */
+const hiddenSummary = (filter: ContentFilter): string => {
+  const hiddenCards = cards.filter((card) =>
+    isHiddenBy(filter, card.status),
+  ).length;
+  const hiddenMages = mages.filter((mage) =>
+    isHiddenBy(filter, mageProvenanceFor(mage.imageCardId)?.status ?? "printed"),
+  ).length;
+  const parts = [];
+
+  if (hiddenCards > 0) {
+    parts.push(hiddenCards + " cards");
+  }
+
+  if (hiddenMages > 0) {
+    parts.push(hiddenMages + " mages");
+  }
+
+  return parts.length === 0 ? "" : " (hides " + parts.join(" and ") + ")";
+};
+
 /**
  * Settings panel where the player configures how many copies of each product
  * they own. Used to show owned vs. used counts per card and dim mages whose
@@ -45,6 +74,8 @@ export const CollectionSettings = ({
   const setProductCopies = useCollectionStore((s) => s.setProductCopies);
   const reset = useCollectionStore((s) => s.reset);
   const active = isCollectionActive(productCopies);
+  const contentFilter = useDisplayStore((s) => s.contentFilter);
+  const setContentFilter = useDisplayStore((s) => s.setContentFilter);
 
   return (
     <Dialog
@@ -58,6 +89,28 @@ export const CollectionSettings = ({
         Set how many copies of each product you own. The builder will then show
         how many physical copies of each card you have available.
       </p>
+      <section className={styles.group}>
+        <h3 className={styles.groupLabel}>Content shown</h3>
+        <p className={styles.hint}>
+          Cards already in a spellbook stay visible there.
+        </p>
+        {CONTENT_FILTER_OPTIONS.map((option) => (
+          <label key={option.value} className={styles.option}>
+            <input
+              type="radio"
+              name="content-filter"
+              checked={contentFilter === option.value}
+              onChange={() => setContentFilter(option.value)}
+            />
+            <span>
+              {option.label}
+              <span className={styles.optionNote}>
+                {hiddenSummary(option.value)}
+              </span>
+            </span>
+          </label>
+        ))}
+      </section>
       {PRODUCT_GROUPS.map((group) => (
         <section key={group.label} className={styles.group}>
           <h3 className={styles.groupLabel}>{group.label}</h3>

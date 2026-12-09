@@ -6,7 +6,7 @@ import { unzipSync } from "fflate";
 import sharp from "sharp";
 import { cardCode, cardImagePath } from "@/core/catalog/cardImage";
 import type { GlossaryEntry } from "@/core/glossary/types";
-import type { Card, Format } from "@/core/rules/types";
+import type { GeneratedCard as Card, Format } from "@/core/rules/types";
 import { mages } from "@/data/mages";
 import { applyCorrections, CARD_CORRECTIONS } from "./lib/cardCorrections";
 import { decodeImage } from "./lib/decodeImage";

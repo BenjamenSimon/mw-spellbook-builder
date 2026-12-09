@@ -1,0 +1,100 @@
+import { cards, magesById } from "@/data/catalog";
+import { PRODUCTS } from "@/data/collectionData";
+import { mageProvenanceFor } from "@/data/provenance";
+import { ownedCopies } from "@/store/useCollectionStore";
+
+const named = (name: string) => cards.filter((card) => card.name === name);
+
+const copiesOf = (owned: Record<string, number>): number[] =>
+  PRODUCTS.map((product) => owned[product] ?? 0);
+
+describe("card provenance", () => {
+  it("places every printed card in a product, and no other card", () => {
+    for (const card of cards) {
+      const placed = card.sets.length > 0;
+      const printed = card.status === "printed" || card.status === "promo";
+
+      expect(placed, card.name).toBe(printed);
+    }
+  });
+
+  it("only names products from the collection list", () => {
+    for (const card of cards) {
+      for (const set of card.sets) {
+        expect(PRODUCTS, card.name).toContain(set);
+      }
+    }
+  });
+
+  it("puts Killer Bees in the Academy Druid expansion, not the Core Set", () => {
+    expect(named("Killer Bees")[0]?.sets).toEqual(["Academy Druid"]);
+  });
+
+  it("lists a card printed in several products under all of them", () => {
+    expect(named("Dispel")[0]?.sets).toEqual(
+      expect.arrayContaining([
+        "Core Set",
+        "Core Set (2015)",
+        "Druid vs Necromancer",
+      ]),
+    );
+  });
+
+  it("leaves Teleportation Scrolls without a set rather than guessing", () => {
+    expect(named("Teleportation Scrolls")[0]).toMatchObject({
+      sets: [],
+      status: "unknown",
+    });
+  });
+
+  it("keeps a promo that is also planned for Lost Grimoire Vol. 2 a promo", () => {
+    expect(named("Flame Strike")[0]).toMatchObject({
+      sets: ["Promo"],
+      status: "promo",
+      plannedIn: ["Lost Grimoire Vol. 2"],
+    });
+  });
+});
+
+describe("mage provenance", () => {
+  const provenanceOf = (id: string) =>
+    mageProvenanceFor(magesById.get(id)?.imageCardId ?? null);
+
+  it("marks the mages only the unreleased Lost Grimoire Vol. 2 has as concept", () => {
+    for (const id of [
+      "sistarran-wizard",
+      "salenia-forcemaster",
+      "elementalist",
+      "monk",
+    ]) {
+      expect(provenanceOf(id)?.status, id).toBe("concept");
+    }
+  });
+
+  it("leaves the Adramelech Warlock unknown, as no source places it", () => {
+    expect(provenanceOf("adramelech-warlock")?.status).toBe("unknown");
+  });
+
+  it("places a Core Set mage in both Core Set printings", () => {
+    expect(provenanceOf("wizard")?.sets).toEqual([
+      "Core Set",
+      "Core Set (2015)",
+    ]);
+  });
+});
+
+describe("owned copies across sets", () => {
+  // The same collection gives these totals in the Own column of
+  // spellbookbuilder.com.
+  const owned = copiesOf({
+    "Core Set": 2,
+    "Forcemaster vs Warlord": 1,
+    "Druid vs Necromancer": 1,
+  });
+  const idOf = (name: string) => named(name)[0]?.id ?? "";
+
+  it("adds the copies from every owned product that holds the card", () => {
+    expect(ownedCopies(idOf("Dispel"), owned)).toBe(15);
+    expect(ownedCopies(idOf("Dissolve"), owned)).toBe(14);
+  });
+});

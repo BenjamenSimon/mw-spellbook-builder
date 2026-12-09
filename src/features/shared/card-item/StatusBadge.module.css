@@ -1,0 +1,25 @@
+.badge {
+  display: inline-block;
+  align-self: center;
+  margin-inline-start: 0.5em;
+  padding: 0.05em 0.5em;
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid currentcolor;
+  border-radius: 3px;
+}
+
+/* No set found: amber, to stand out from the gold errata badge and the red
+   problem text. */
+.badge[data-status="unknown"] {
+  color: #f0a030;
+  background: color-mix(in srgb, currentcolor 15%, transparent);
+}
+
+/* Never printed. */
+.badge[data-status="concept"] {
+  color: #b08cf0;
+  background: color-mix(in srgb, currentcolor 15%, transparent);
+}

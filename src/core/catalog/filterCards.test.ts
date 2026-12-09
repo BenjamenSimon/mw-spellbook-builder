@@ -1,5 +1,6 @@
 import { makeCard, warlock, wizard } from "@/core/rules/fixtures";
 import type { Card } from "@/core/rules/types";
+import { NOT_PRINTED_SET, UNKNOWN_SET } from "./cardSets";
 import {
   activeFilterCount,
   type CatalogFilters,
@@ -16,14 +17,14 @@ const fireAttack = makeCard({
   name: "Fireball",
   type: "Attack",
   schools: [{ school: "Fire", level: LEVEL_TWO }],
-  expansion: "Core Set",
+  sets: ["Core Set"],
 });
 const waterAttack = makeCard({
   id: "water-attack",
   name: "Geyser",
   type: "Attack",
   schools: [{ school: "Water", level: 1 }],
-  expansion: "Druid vs Necromancer",
+  sets: ["Druid vs Necromancer"],
 });
 const fireCreature = makeCard({
   id: "fire-creature",
@@ -31,7 +32,7 @@ const fireCreature = makeCard({
   type: "Creature",
   subtypes: ["Imp"],
   schools: [{ school: "Fire", level: 1 }],
-  expansion: "Core Set",
+  sets: ["Core Set"],
 });
 const warlockOnly = makeCard({
   id: "warlock-only",
@@ -150,5 +151,34 @@ describe("isFiltering", () => {
 
   it('is true when only the "Only" cards are asked for', () => {
     expect(isFiltering({ ...EMPTY_FILTERS, onlyCards: true })).toBe(true);
+  });
+});
+
+describe("filterCards by set", () => {
+  const inTwoSets = { ...fireCreature, id: "in-two-sets", sets: ["Core Set", "Forged in Fire"] };
+  const forgedOnly = { ...fireCreature, id: "forged-only", sets: ["Forged in Fire"] };
+  const unplaced = { ...fireCreature, id: "unplaced", sets: [], status: "unknown" as const };
+  const planned = {
+    ...fireCreature,
+    id: "planned",
+    sets: [],
+    status: "concept" as const,
+    plannedIn: ["Lost Grimoire Vol. 2"],
+  };
+  const setIds = (expansions: string[]) =>
+    filterCards(
+      [inTwoSets, forgedOnly, unplaced, planned],
+      { ...EMPTY_FILTERS, expansions },
+      wizard,
+    ).map((card) => card.id);
+
+  it("matches a card in several sets by any one of them", () => {
+    expect(setIds(["Core Set"])).toEqual(["in-two-sets"]);
+    expect(setIds(["Forged in Fire"])).toEqual(["in-two-sets", "forged-only"]);
+  });
+
+  it("finds cards with no set under their stand-in names", () => {
+    expect(setIds([UNKNOWN_SET])).toEqual(["unplaced"]);
+    expect(setIds([NOT_PRINTED_SET])).toEqual(["planned"]);
   });
 });

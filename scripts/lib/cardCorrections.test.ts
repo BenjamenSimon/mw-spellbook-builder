@@ -1,4 +1,4 @@
-import type { Card } from "@/core/rules/types";
+import type { GeneratedCard as Card } from "@/core/rules/types";
 import { applyCorrections } from "./cardCorrections";
 
 const card = (code: string, name: string): Card =>

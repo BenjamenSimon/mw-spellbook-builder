@@ -1,4 +1,4 @@
-import type { Card } from "@/core/rules/types";
+import type { GeneratedCard as Card } from "@/core/rules/types";
 
 // The module's printed text gets a few cards wrong. These fixes are copied by
 // hand from the card images. The engine data in the module is no better: it

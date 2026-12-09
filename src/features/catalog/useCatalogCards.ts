@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { isHiddenBy } from "@/core/catalog/contentFilter";
 import {
   type CatalogFilters,
   EMPTY_FILTERS,
@@ -9,6 +10,7 @@ import { groupByType } from "@/core/catalog/groupByType";
 import { spellbookGroups } from "@/core/catalog/spellbookGroups";
 import type { Mage, Spellbook } from "@/core/rules/types";
 import { cards, cardsById } from "@/data/catalog";
+import { useDisplayStore } from "@/store/useDisplayStore";
 
 /**
  * The cards the catalog shows: every card the mage can use, the ones the
@@ -20,14 +22,19 @@ export const useCatalogCards = (
   mage: Mage,
   filters: CatalogFilters,
 ) => {
+  const contentFilter = useDisplayStore((state) => state.contentFilter);
+  const catalogCards = useMemo(
+    () => cards.filter((card) => !isHiddenBy(contentFilter, card.status)),
+    [contentFilter],
+  );
   const legalCards = useMemo(
-    () => filterCards(cards, EMPTY_FILTERS, mage),
-    [mage],
+    () => filterCards(catalogCards, EMPTY_FILTERS, mage),
+    [catalogCards, mage],
   );
   const options = useMemo(() => filterOptions(legalCards), [legalCards]);
   const shownCards = useMemo(
-    () => filterCards(cards, filters, mage),
-    [filters, mage],
+    () => filterCards(catalogCards, filters, mage),
+    [catalogCards, filters, mage],
   );
   const groups = groupByType(shownCards);
   const spellbookGroupsByType = new Map(
