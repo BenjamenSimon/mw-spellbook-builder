@@ -40,6 +40,11 @@ const PRODUCT_GROUPS: { label: string; indices: number[] }[] = [
 
 const MAX_COPIES = 4;
 
+/** Products that are not an ordinary printed box, noted beside the name. */
+const PRODUCT_NOTES: Record<string, string> = {
+  "Lost Grimoire Vol. 2": "planned, not on sale",
+};
+
 /** What an option leaves out, such as " (hides 12 cards and 5 mages)". */
 const hiddenSummary = (filter: ContentFilter): string => {
   const hiddenCards = cards.filter((card) =>
@@ -116,7 +121,15 @@ export const CollectionSettings = ({
           <h3 className={styles.groupLabel}>{group.label}</h3>
           {group.indices.map((idx) => (
             <div key={idx} className={styles.row}>
-              <span className={styles.productName}>{PRODUCTS[idx]}</span>
+              <span className={styles.productName}>
+                {PRODUCTS[idx]}
+                {PRODUCT_NOTES[PRODUCTS[idx]] === undefined ? null : (
+                  <span className={styles.optionNote}>
+                    {" "}
+                    ({PRODUCT_NOTES[PRODUCTS[idx]]})
+                  </span>
+                )}
+              </span>
               <div className={styles.stepper}>
                 <button
                   type="button"
