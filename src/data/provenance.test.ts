@@ -120,3 +120,32 @@ describe("errata flags", () => {
     expect(flagged("Fireball")).toBe(false);
   });
 });
+
+describe("concept cards", () => {
+  it("treats a card found only in Lost Grimoire Vol. 2 as concept, whatever code it carries", () => {
+    // Nunchucks carries MW1Q07, a code three other unrelated cards share.
+    expect(named("Nunchucks")[0]).toMatchObject({
+      sets: [],
+      status: "concept",
+      plannedIn: ["Lost Grimoire Vol. 2"],
+    });
+  });
+});
+
+describe("owned copies when a card has no copy counts", () => {
+  const eekerId = named("Eeker")[0]?.id ?? "";
+
+  it("is zero when the user owns none of the products the card appears in", () => {
+    expect(ownedCopies(eekerId, copiesOf({ "Core Set": 2 }))).toBe(0);
+  });
+
+  it("is unknown when the user owns a product the card appears in", () => {
+    expect(ownedCopies(eekerId, copiesOf({ Promo: 1 }))).toBeNull();
+  });
+
+  it("is unknown for a card no source places in a product", () => {
+    const scrollsId = named("Teleportation Scrolls")[0]?.id ?? "";
+
+    expect(ownedCopies(scrollsId, copiesOf({ "Core Set": 2 }))).toBeNull();
+  });
+});

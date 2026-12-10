@@ -46,7 +46,7 @@ const CardSets = ({ card }: { card: Card }) => {
     <>
       <StatusBadge status={card.status} />{" "}
       {card.status === "concept"
-        ? "Never printed; planned for " + planned
+        ? "Only found in the planned " + planned + "; no printed product is known"
         : "No source places this card in a product"}
     </>
   );

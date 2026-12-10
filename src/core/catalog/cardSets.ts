@@ -3,8 +3,8 @@ import type { Card } from "@/core/rules/types";
 /** What the set filter calls a card that no source places in a product. */
 export const UNKNOWN_SET = "Unknown set";
 
-/** What the set filter calls a card that was only ever planned, never printed. */
-export const NOT_PRINTED_SET = "Not printed (concept)";
+/** What the set filter calls a card found only in a planned, unprinted set. */
+export const NOT_PRINTED_SET = "Planned only (concept)";
 
 const STAND_INS: readonly string[] = [UNKNOWN_SET, NOT_PRINTED_SET];
 

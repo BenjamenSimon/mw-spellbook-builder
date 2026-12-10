@@ -155,6 +155,17 @@ const nameKey = (v) =>
 const guidOf = (v) => (typeof v === "string" ? v.trim().toLowerCase() : "");
 const isGuid = (g) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-/.test(g);
 
+// A printed code belongs to one card. The spreadsheet repeats a series' last
+// code on cards it has no real code for (MW1Q07 sits on four unrelated items),
+// so a code shared by cards with different names says nothing about a set.
+const namesByCode = new Map();
+const noteCode = (code, name) => {
+  if (!code || code === "NA") return;
+  if (!namesByCode.has(code)) namesByCode.set(code, new Set());
+  namesByCode.get(code).add(nameKey(name));
+};
+const isRealCode = (code) => (namesByCode.get(code)?.size ?? 0) <= 1;
+
 const wb = XLSX.readFile(xlsxPath, { cellDates: false, raw: true });
 const rows = (sheet) =>
   XLSX.utils.sheet_to_json(wb.Sheets[sheet], { header: 1, defval: null, raw: true });
@@ -179,12 +190,14 @@ const statsRows = rows("Card Stats");
 const statsHeader = statsRows[1].map(clean);
 const iSet = statsHeader.indexOf("Set");
 const iCode = statsHeader.indexOf("Card Id");
+const iStatsName = statsHeader.indexOf("_name");
 const statsCodeByGuid = new Map();
 for (const row of statsRows.slice(2)) {
   const g = guidOf(row[0]);
   if (!isGuid(g)) continue;
   if (clean(row[iSet])) octgnSetByGuid.set(g, clean(row[iSet]));
   if (clean(row[iCode]) && clean(row[iCode]) !== "NA") statsCodeByGuid.set(g, clean(row[iCode]));
+  noteCode(clean(row[iCode]), clean(row[iStatsName]));
 }
 
 // --- Load cards.json ---
@@ -214,6 +227,7 @@ for (const row of rows("All Cards").slice(2)) {
     return typeof v === "number" && v > 0 ? Math.round(v) : 0;
   });
   const printedId = clean(row[3]);
+  noteCode(printedId, clean(row[2]));
   const sheetRow = {
     guid,
     name: clean(row[2]),
@@ -254,6 +268,7 @@ const stats = {
   typeConflicts: [],
   codeDisagrees: [],
   unmappedPrefixes: {},
+  placeholderCodes: [],
 };
 const bump = (obj, key) => {
   obj[key] = (obj[key] ?? 0) + 1;
@@ -271,11 +286,13 @@ for (const card of cards) {
   if (new Set(family.map((r) => r.type)).size > 1) stats.typeConflicts.push(card.name);
 
   const octgnSet = octgnSetByGuid.get(id) ?? "";
-  const printedCode =
+  const listedCode =
     family.find((r) => r.guid === id && r.printedId)?.printedId ||
     family.find((r) => r.printedId)?.printedId ||
     statsCodeByGuid.get(id) ||
     "";
+  const printedCode = isRealCode(listedCode) ? listedCode : "";
+  if (listedCode && !printedCode) stats.placeholderCodes.push(`${card.name} (${listedCode})`);
   const codeProduct = productForCode(printedCode);
   if (printedCode && !codeProduct) bump(stats.unmappedPrefixes, codePrefix(printedCode));
 
@@ -390,6 +407,9 @@ console.log(`\nSets found from: ${list(stats.bySource)}`);
 console.log(`Status: ${list(stats.byStatus)}`);
 console.log(`Mage status: ${list(Object.values(provenanceMages).reduce((o, m) => (bump(o, m.status), o), {}))}`);
 console.log(`Printed codes with no known product: ${list(stats.unmappedPrefixes) || "none"}`);
+console.log(`Codes ignored because several different cards share them: ${stats.placeholderCodes.length} ${stats.placeholderCodes.slice(0, 30).join(", ")}`);
+const noCopies = cards.filter((c) => provenanceCards[c.id.toLowerCase()].sets.length > 0 && !cardCopyCounts[c.id.toLowerCase()]);
+console.log(`Cards with a set but no copy counts (${noCopies.length}): ${noCopies.map((c) => `${c.name} [${provenanceCards[c.id.toLowerCase()].source}: ${provenanceCards[c.id.toLowerCase()].sets.join("/")}]`).join("; ")}`);
 console.log(`Cards where the copy sheet and the printed code name different products: ${stats.codeDisagrees.length}`);
 for (const line of stats.codeDisagrees.slice(0, 12)) console.log(`  ${line}`);
 console.log(`Cards where sibling rows both count the same product: ${stats.overlaps.length}`);

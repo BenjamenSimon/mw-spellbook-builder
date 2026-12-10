@@ -54,7 +54,7 @@ describe("filterOptions expansions", () => {
     expect(options.expansions).toEqual([
       "Core Set",
       "Forcemaster vs Warlord",
-      "Not printed (concept)",
+      "Planned only (concept)",
       "Unknown set",
     ]);
   });

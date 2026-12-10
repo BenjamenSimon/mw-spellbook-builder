@@ -8,7 +8,7 @@ const BADGES: Partial<Record<CardStatus, { label: string; title: string }>> = {
   },
   concept: {
     label: "Concept",
-    title: "Never printed: only planned, or in playtest.",
+    title: "Only found in a planned set; no printed product is known to hold it.",
   },
 };
 
