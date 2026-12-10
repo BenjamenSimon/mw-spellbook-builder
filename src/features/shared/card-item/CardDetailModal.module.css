@@ -1,6 +1,8 @@
-/* Wide enough for image + text side by side, with room for landscape cards. */
+/* Wide enough for image + text side by side, with room for landscape cards.
+   The panel takes its width from --dialog-width; without it the panel stays
+   popup-sized and clips the details. */
 .dialog {
-  max-width: min(90vw, 720px);
+  --dialog-width: min(94vw, 860px);
   max-height: 90dvh;
   overflow-y: auto;
 }
