@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { schoolCharges } from "@/core/rules/cardCost";
 import type { Card } from "@/core/rules/types";
 import { spellbookMage } from "@/data/catalog";
-import { errataCardIds } from "@/data/collectionData";
+import { hasErrata } from "@/data/collectionData";
 import { GlossaryText } from "@/features/shared/glossary-text/GlossaryText";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
+import { ERRATA_HINT } from "../ErrataMarker";
 import { StatusBadge } from "../StatusBadge";
 import { ZoomableImage } from "../zoomable-image/ZoomableImage";
 import styles from "./CardRow.module.css";
@@ -70,7 +71,6 @@ export const CardDetails = ({ card }: { card: Card }) => {
   const mage = spellbookMage(spellbook);
   const charges = mage ? schoolCharges(card, mage) : [];
   const totalPoints = charges.reduce((sum, c) => sum + c.points, 0);
-  const hasErrata = errataCardIds.has(card.id.toLowerCase());
 
   const facts = [
     ["Type", card.type],
@@ -95,11 +95,8 @@ export const CardDetails = ({ card }: { card: Card }) => {
         />
       ) : null}
       <div className={styles.text}>
-        {hasErrata ? (
-          <p
-            className={styles.errataBadge}
-            title="This card has official errata — check the latest Codex for the corrected text."
-          >
+        {hasErrata(card.id) ? (
+          <p className={styles.errataBadge} title={ERRATA_HINT}>
             ⚠ Errata
           </p>
         ) : null}

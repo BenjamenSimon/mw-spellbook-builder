@@ -18,3 +18,7 @@ export const cardCopyCounts: Record<string, number[]> = rawData.cardCopyCounts;
  * Source: sjsujt's Card List v4.xlsx, "Errata List" sheet.
  */
 export const errataCardIds: Set<string> = new Set(rawData.errataCardIds);
+
+/** Whether the card has official errata. */
+export const hasErrata = (cardId: string): boolean =>
+  errataCardIds.has(cardId.toLowerCase());

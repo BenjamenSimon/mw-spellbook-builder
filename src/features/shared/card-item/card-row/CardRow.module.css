@@ -38,6 +38,13 @@
   outline-offset: calc(-1 * var(--focus-ring-offset));
 }
 
+/* The name, with its errata marker beside it. */
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 .name {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);

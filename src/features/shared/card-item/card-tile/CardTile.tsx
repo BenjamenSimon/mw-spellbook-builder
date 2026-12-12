@@ -2,6 +2,7 @@ import { memo, useState } from "react";
 import { CardDetailModal } from "../CardDetailModal";
 import { CardStepper } from "../CardStepper";
 import type { CardEntryProps } from "../cardEntryProps";
+import { ErrataMarker } from "../ErrataMarker";
 import { StatusBadge } from "../StatusBadge";
 import styles from "./CardTile.module.css";
 
@@ -57,6 +58,7 @@ export const CardTile = memo(
           onAdd={onAdd}
           onRemove={onRemove}
         />
+        <ErrataMarker card={card} labelled={true} />
         <StatusBadge status={card.status} />
         {problem === null ? null : (
           <span className={styles.problem}>{problem}</span>
