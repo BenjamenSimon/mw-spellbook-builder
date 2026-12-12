@@ -7,6 +7,7 @@ import {
 } from "@/store/useCollectionStore";
 import { CardStepper } from "../CardStepper";
 import type { CardEntryProps } from "../cardEntryProps";
+import { ErrataMarker } from "../ErrataMarker";
 import { StatusBadge } from "../StatusBadge";
 import { CardDetails } from "./CardDetails";
 import styles from "./CardRow.module.css";
@@ -50,8 +51,11 @@ export const CardRow = memo(
             aria-expanded={expanded}
             onClick={() => setExpanded((isExpanded) => !isExpanded)}
           >
-            <span className={styles.name} data-card-name={true}>
-              {card.name}
+            <span className={styles.heading}>
+              <span className={styles.name} data-card-name={true}>
+                {card.name}
+              </span>
+              <ErrataMarker card={card} />
             </span>
             <span className={styles.details}>
               {details}

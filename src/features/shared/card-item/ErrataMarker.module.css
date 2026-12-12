@@ -1,0 +1,24 @@
+/* A gold "!" for a card with official errata, in the colours of the errata
+   badge inside the card. */
+.marker {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  color: var(--color-gold, goldenrod);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5;
+  white-space: nowrap;
+  background: color-mix(in srgb, currentcolor 20%, transparent);
+  border: 1px solid currentcolor;
+  border-radius: 3px;
+  cursor: help;
+}
+
+/* Under a grid tile there is room to say what it is. */
+.marker[data-labelled="true"] {
+  padding-inline: 0.5em;
+}
