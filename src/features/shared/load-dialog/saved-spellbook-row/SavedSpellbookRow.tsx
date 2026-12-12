@@ -1,5 +1,6 @@
 import type { SavedSpellbook } from "@/core/persistence/savedSpellbooks";
 import { summarizeSpellbook } from "@/core/rules/validateSpellbook";
+import { plural } from "@/core/text/plural";
 import { cardsById, spellbookMage } from "@/data/catalog";
 import {
   isCollectionActive,
@@ -52,7 +53,7 @@ export const SavedSpellbookRow = ({
         onClick={() => onLoad(savedSpellbook)}
       >
         <span className={styles.name}>{name}</span>
-        <span className={styles.points}>{points} pts</span>
+        <span className={styles.points}>{plural(points, "pt", "pts")}</span>
       </button>
       {collectionActive ? (
         <button

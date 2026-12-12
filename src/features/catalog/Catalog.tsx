@@ -26,7 +26,7 @@ const inSpellbookLabel = (
     return undefined;
   }
 
-  return `${spellbookGroup.copies} in spellbook · ${spellbookGroup.points} pts`;
+  return `${spellbookGroup.copies} in spellbook · ${plural(spellbookGroup.points, "pt", "pts")}`;
 };
 
 /**

@@ -1,5 +1,6 @@
 import { memo, useState } from "react";
 import { schoolSummary } from "@/core/catalog/schoolSummary";
+import { plural } from "@/core/text/plural";
 import {
   isCollectionActive,
   ownedCopies,
@@ -70,7 +71,7 @@ export const CardRow = memo(
               </span>
             ) : null}
           </button>
-          <span className={styles.points}>{points} pts</span>
+          <span className={styles.points}>{plural(points, "pt", "pts")}</span>
           {collectionActive ? (
             <span
               className={styles.owned}

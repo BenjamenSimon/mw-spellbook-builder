@@ -1,4 +1,5 @@
 import { memo, useState } from "react";
+import { plural } from "@/core/text/plural";
 import { CardDetailModal } from "../CardDetailModal";
 import { CardStepper } from "../CardStepper";
 import type { CardEntryProps } from "../cardEntryProps";
@@ -48,7 +49,7 @@ export const CardTile = memo(
             ) : (
               <span className={styles.placeholder}>{card.name}</span>
             )}
-            <span className={styles.points}>{points} pts</span>
+            <span className={styles.points}>{plural(points, "pt", "pts")}</span>
           </div>
         </div>
         <CardStepper
