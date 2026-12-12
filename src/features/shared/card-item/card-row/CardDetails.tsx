@@ -46,7 +46,9 @@ const CardSets = ({ card }: { card: Card }) => {
     <>
       <StatusBadge status={card.status} />{" "}
       {card.status === "concept"
-        ? "Only found in the planned " + planned + "; no printed product is known"
+        ? "Only found in the planned " +
+          planned +
+          "; no printed product is known"
         : "No source places this card in a product"}
     </>
   );
@@ -119,13 +121,18 @@ export const CardDetails = ({ card }: { card: Card }) => {
           {charges.length > 0 ? (
             <Fact label="SB Cost">
               <span className={styles.costBreakdown}>
-                {charges.map((c, i) => (
-                  <span key={`${c.school}-${i}`} className={styles.costCharge}>
+                {charges.map((c) => (
+                  <span
+                    key={`${c.school}-${c.level}`}
+                    className={styles.costCharge}
+                  >
                     {c.school} {c.level} × {c.multiplier}
                     <span className={styles.costLabel}>
-                      {" "}({MULTIPLIER_LABEL[c.multiplier] ?? c.multiplier}×)
+                      {" "}
+                      ({MULTIPLIER_LABEL[c.multiplier] ?? c.multiplier}×)
                     </span>
-                    {" = "}{c.points} pts
+                    {" = "}
+                    {c.points} pts
                   </span>
                 ))}
                 {charges.length > 1 ? (

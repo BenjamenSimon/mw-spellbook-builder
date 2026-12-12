@@ -1,10 +1,13 @@
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
-import { mages } from "@/data/catalog";
 import { isHiddenBy } from "@/core/catalog/contentFilter";
+import { mages } from "@/data/catalog";
 import { PRODUCTS } from "@/data/collectionData";
 import { mageProvenanceFor } from "@/data/provenance";
 import { LoadDialog } from "@/features/shared/load-dialog/LoadDialog";
-import { isCollectionActive, useCollectionStore } from "@/store/useCollectionStore";
+import {
+  isCollectionActive,
+  useCollectionStore,
+} from "@/store/useCollectionStore";
 import { useDisplayStore } from "@/store/useDisplayStore";
 import styles from "./MagePicker.module.css";
 import { MageTile } from "./mage-tile/MageTile";
@@ -21,9 +24,13 @@ const isMageAvailable = (
   imageCardId: string | null,
   productCopies: number[],
 ): boolean => {
-  if (!isCollectionActive(productCopies)) return true;
+  if (!isCollectionActive(productCopies)) {
+    return true;
+  }
   const sets = mageProvenanceFor(imageCardId)?.sets ?? [];
-  if (sets.length === 0) return true;
+  if (sets.length === 0) {
+    return true;
+  }
   return sets.some((set) => {
     const idx = PRODUCTS.indexOf(set);
     return idx < 0 || productCopies[idx] > 0;

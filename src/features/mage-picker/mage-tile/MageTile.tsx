@@ -75,11 +75,11 @@ export const MageTile = ({
         ) : null}
         <span className={styles.name}>{mage.name}</span>
         <StatusBadge status={status} />
-        {!available ? (
+        {available ? null : (
           <span className={styles.unavailableLabel} aria-hidden={true}>
             Not owned
           </span>
-        ) : null}
+        )}
         {badge === null ? null : (
           <span id={descriptionId} hidden={true}>
             {badge.description}

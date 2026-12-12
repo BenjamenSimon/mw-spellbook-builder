@@ -1,7 +1,7 @@
 import { Dialog } from "@/components/dialog/Dialog";
 import type { Card } from "@/core/rules/types";
-import { CardDetails } from "./card-row/CardDetails";
 import styles from "./CardDetailModal.module.css";
+import { CardDetails } from "./card-row/CardDetails";
 
 interface CardDetailModalProps {
   open: boolean;
@@ -14,7 +14,11 @@ interface CardDetailModalProps {
  * taps a card tile. Renders the same content as the list view's inline
  * expansion, with live tappable keyword links.
  */
-export const CardDetailModal = ({ open, card, onClose }: CardDetailModalProps) => (
+export const CardDetailModal = ({
+  open,
+  card,
+  onClose,
+}: CardDetailModalProps) => (
   <Dialog
     open={open}
     title={card.name}

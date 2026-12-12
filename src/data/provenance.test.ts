@@ -8,6 +8,12 @@ const named = (name: string) => cards.filter((card) => card.name === name);
 const copiesOf = (owned: Record<string, number>): number[] =>
   PRODUCTS.map((product) => owned[product] ?? 0);
 
+// What spellbookbuilder.com shows for Core Set x2, Forcemaster vs Warlord x1
+// and Druid vs Necromancer x1.
+const DISPEL_COPIES = 15;
+const DISSOLVE_COPIES = 14;
+const PROMO_PRODUCT = "Promo";
+
 describe("card provenance", () => {
   it("places every printed card in a product, and no other card", () => {
     for (const card of cards) {
@@ -94,8 +100,8 @@ describe("owned copies across sets", () => {
   const idOf = (name: string) => named(name)[0]?.id ?? "";
 
   it("adds the copies from every owned product that holds the card", () => {
-    expect(ownedCopies(idOf("Dispel"), owned)).toBe(15);
-    expect(ownedCopies(idOf("Dissolve"), owned)).toBe(14);
+    expect(ownedCopies(idOf("Dispel"), owned)).toBe(DISPEL_COPIES);
+    expect(ownedCopies(idOf("Dissolve"), owned)).toBe(DISSOLVE_COPIES);
   });
 });
 
@@ -140,7 +146,7 @@ describe("owned copies when a card has no copy counts", () => {
   });
 
   it("is unknown when the user owns a product the card appears in", () => {
-    expect(ownedCopies(eekerId, copiesOf({ Promo: 1 }))).toBeNull();
+    expect(ownedCopies(eekerId, copiesOf({ [PROMO_PRODUCT]: 1 }))).toBeNull();
   });
 
   it("is unknown for a card no source places in a product", () => {

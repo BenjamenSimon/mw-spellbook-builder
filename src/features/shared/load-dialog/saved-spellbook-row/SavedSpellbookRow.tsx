@@ -1,7 +1,10 @@
 import type { SavedSpellbook } from "@/core/persistence/savedSpellbooks";
 import { summarizeSpellbook } from "@/core/rules/validateSpellbook";
 import { cardsById, spellbookMage } from "@/data/catalog";
-import { isCollectionActive, useCollectionStore } from "@/store/useCollectionStore";
+import {
+  isCollectionActive,
+  useCollectionStore,
+} from "@/store/useCollectionStore";
 import { TrashIcon } from "../../TrashIcon";
 import styles from "./SavedSpellbookRow.module.css";
 

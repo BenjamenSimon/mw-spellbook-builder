@@ -41,7 +41,7 @@ export const TokenTracker = ({ spellbook }: TokenTrackerProps) => {
     .filter(([, n]) => n > 0)
     .map(([id]) => cardsById.get(id))
     .filter(Boolean)
-    .map((card) => [card!.effect, card!.abilityBar, card!.attackBar].join(" "))
+    .map((card) => [card?.effect, card?.abilityBar, card?.attackBar].join(" "))
     .join(" ");
 
   const neededConditions = CONDITION_TOKENS.filter((token) =>

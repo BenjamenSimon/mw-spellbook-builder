@@ -155,9 +155,22 @@ describe("isFiltering", () => {
 });
 
 describe("filterCards by set", () => {
-  const inTwoSets = { ...fireCreature, id: "in-two-sets", sets: ["Core Set", "Forged in Fire"] };
-  const forgedOnly = { ...fireCreature, id: "forged-only", sets: ["Forged in Fire"] };
-  const unplaced = { ...fireCreature, id: "unplaced", sets: [], status: "unknown" as const };
+  const inTwoSets = {
+    ...fireCreature,
+    id: "in-two-sets",
+    sets: ["Core Set", "Forged in Fire"],
+  };
+  const forgedOnly = {
+    ...fireCreature,
+    id: "forged-only",
+    sets: ["Forged in Fire"],
+  };
+  const unplaced = {
+    ...fireCreature,
+    id: "unplaced",
+    sets: [],
+    status: "unknown" as const,
+  };
   const planned = {
     ...fireCreature,
     id: "planned",

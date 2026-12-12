@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
-import { CardStepper } from "../CardStepper";
 import { CardDetailModal } from "../CardDetailModal";
+import { CardStepper } from "../CardStepper";
 import type { CardEntryProps } from "../cardEntryProps";
 import { StatusBadge } from "../StatusBadge";
 import styles from "./CardTile.module.css";

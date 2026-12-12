@@ -51,19 +51,22 @@ const hiddenSummary = (filter: ContentFilter): string => {
     isHiddenBy(filter, card.status),
   ).length;
   const hiddenMages = mages.filter((mage) =>
-    isHiddenBy(filter, mageProvenanceFor(mage.imageCardId)?.status ?? "printed"),
+    isHiddenBy(
+      filter,
+      mageProvenanceFor(mage.imageCardId)?.status ?? "printed",
+    ),
   ).length;
   const parts = [];
 
   if (hiddenCards > 0) {
-    parts.push(hiddenCards + " cards");
+    parts.push(`${hiddenCards} cards`);
   }
 
   if (hiddenMages > 0) {
-    parts.push(hiddenMages + " mages");
+    parts.push(`${hiddenMages} mages`);
   }
 
-  return parts.length === 0 ? "" : " (hides " + parts.join(" and ") + ")";
+  return parts.length === 0 ? "" : ` (hides ${parts.join(" and ")})`;
 };
 
 /**
