@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { cards } from "@/data/catalog";
+import { resetSpellbookStore, wizard } from "@/features/shared/testSpellbooks";
+import { useSpellbookStore } from "@/store/useSpellbookStore";
 import { CardDetails } from "./CardDetails";
 
 const findCard = (name: string) => {
@@ -44,5 +46,30 @@ describe("CardDetails", () => {
       "Aegis 2, Nonliving, Dissipate 5, Forcemaster Only",
     );
     expect(screen.getByRole("button", { name: "Aegis 2" })).toBeInTheDocument();
+  });
+});
+
+describe("CardDetails cost line", () => {
+  beforeEach(() => {
+    resetSpellbookStore();
+    useSpellbookStore.setState({
+      spellbook: { mageId: wizard.id, counts: {} },
+    });
+  });
+
+  it("names the rate without a stray multiplication sign", () => {
+    render(<CardDetails card={findCard("Acid Ball")} />);
+
+    expect(screen.getByText("SB Cost").nextElementSibling).toHaveTextContent(
+      "Water 1 × 2 (untrained) = 2 pts",
+    );
+  });
+
+  it("writes a single point as 1 pt", () => {
+    render(<CardDetails card={findCard("Mana Crystal")} />);
+
+    expect(screen.getByText("SB Cost").nextElementSibling).toHaveTextContent(
+      /= 1 pt$/,
+    );
   });
 });

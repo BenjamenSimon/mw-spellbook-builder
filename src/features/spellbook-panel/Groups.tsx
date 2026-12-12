@@ -4,6 +4,7 @@ import {
   type SpellbookSummary,
 } from "@/core/rules/validateSpellbook";
 import { cardProblems } from "@/core/share-link/spellbookNotes";
+import { plural } from "@/core/text/plural";
 import type { BuilderPanelProps } from "@/features/shared/builderPanelProps";
 import { CardItem } from "@/features/shared/card-item/CardItem";
 import { TypeSection } from "@/features/shared/type-section/TypeSection";
@@ -35,7 +36,7 @@ export const Groups = ({
       key={group.type}
       title={group.type}
       count={group.copies}
-      meta={`${group.points} pts`}
+      meta={plural(group.points, "pt", "pts")}
       layout={view}
     >
       {group.entries.map((entry) => (

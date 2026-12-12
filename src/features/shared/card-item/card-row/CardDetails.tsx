@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { schoolCharges } from "@/core/rules/cardCost";
 import type { Card } from "@/core/rules/types";
+import { plural } from "@/core/text/plural";
 import { spellbookMage } from "@/data/catalog";
 import { hasErrata } from "@/data/collectionData";
 import { GlossaryText } from "@/features/shared/glossary-text/GlossaryText";
@@ -126,15 +127,15 @@ export const CardDetails = ({ card }: { card: Card }) => {
                     {c.school} {c.level} × {c.multiplier}
                     <span className={styles.costLabel}>
                       {" "}
-                      ({MULTIPLIER_LABEL[c.multiplier] ?? c.multiplier}×)
+                      ({MULTIPLIER_LABEL[c.multiplier] ?? `${c.multiplier}×`})
                     </span>
                     {" = "}
-                    {c.points} pts
+                    {plural(c.points, "pt", "pts")}
                   </span>
                 ))}
                 {charges.length > 1 ? (
                   <span className={styles.costTotal}>
-                    Total: {totalPoints} pts
+                    Total: {plural(totalPoints, "pt", "pts")}
                   </span>
                 ) : null}
               </span>

@@ -1,5 +1,5 @@
-import type { Mage, Spellbook } from "@/core/rules/types";
-import { magesById } from "@/data/catalog";
+import type { Card, Mage, Spellbook } from "@/core/rules/types";
+import { cards, magesById } from "@/data/catalog";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
 
 // Test fixtures for the builder screens, built on the real catalog.
@@ -29,6 +29,17 @@ const wizardOrThrow = (): Mage => {
 };
 
 export const wizard = wizardOrThrow();
+
+/** The catalog card with this name; the test fails when there is none. */
+export const catalogCard = (name: string): Card => {
+  const card = cards.find((candidate) => candidate.name === name);
+
+  if (!card) {
+    throw new Error(`No card named ${name}`);
+  }
+
+  return card;
+};
 
 const wizardSpellbook = (counts: Spellbook["counts"]): Spellbook => ({
   mageId: wizard.id,
