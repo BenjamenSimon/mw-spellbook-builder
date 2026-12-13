@@ -1,8 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { cards } from "@/data/catalog";
+import { hasErrata } from "@/data/collectionData";
+import { errataSource } from "@/data/errata";
 import { resetSpellbookStore, wizard } from "@/features/shared/testSpellbooks";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
+import { errataHint } from "../ErrataMarker";
 import { CardDetails } from "./CardDetails";
 
 const findCard = (name: string) => {
@@ -71,5 +74,55 @@ describe("CardDetails cost line", () => {
     expect(screen.getByText("SB Cost").nextElementSibling).toHaveTextContent(
       /= 1 pt$/,
     );
+  });
+});
+
+const TANGLEVINE_PAGE = 44;
+
+const flaggedCard = (name: string) => {
+  const card = cards.find(
+    (candidate) => candidate.name === name && hasErrata(candidate.id),
+  );
+
+  if (!card) {
+    throw new Error(`No flagged card named ${name}`);
+  }
+
+  return card;
+};
+
+describe("CardDetails errata wording", () => {
+  it("shows what the Supplement says about a card with errata, and its page", () => {
+    render(<CardDetails card={flaggedCard("Tanglevine")} />);
+
+    const region = screen.getByRole("region", { name: "Errata wording" });
+
+    expect(region).toHaveTextContent("Unmovable");
+    expect(
+      within(region).getByRole("link", { name: /page 44/ }),
+    ).toHaveAttribute("href", `${errataSource.url}#page=${TANGLEVINE_PAGE}`);
+  });
+
+  it("keeps the later paragraphs of a long entry behind a toggle", () => {
+    render(<CardDetails card={flaggedCard("Mind Control")} />);
+
+    expect(screen.getByText(/more paragraphs/)).toBeInTheDocument();
+  });
+
+  it("has no toggle for a short entry", () => {
+    render(<CardDetails card={flaggedCard("Ghoul Rot")} />);
+
+    expect(screen.queryByText(/more paragraph/)).not.toBeInTheDocument();
+  });
+
+  it("shows only the badge for a flagged card the Supplement has no entry for", () => {
+    const moonglow = flaggedCard("Moonglow Faerie");
+
+    render(<CardDetails card={moonglow} />);
+
+    expect(screen.getByTitle(errataHint(moonglow.id))).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Errata wording" }),
+    ).not.toBeInTheDocument();
   });
 });

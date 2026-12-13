@@ -4,7 +4,7 @@ import { cards } from "@/data/catalog";
 import { CardRow } from "./card-row/CardRow";
 import { CardTile } from "./card-tile/CardTile";
 import type { CardEntryProps } from "./cardEntryProps";
-import { ERRATA_HINT, ErrataMarker } from "./ErrataMarker";
+import { ErrataMarker, errataHint } from "./ErrataMarker";
 
 const findCard = (name: string) => {
   const card = cards.find((candidate) => candidate.name === name);
@@ -29,11 +29,13 @@ const entryFor = (card: Card): CardEntryProps => ({
 
 describe("ErrataMarker", () => {
   it("marks a card with an errata in print", () => {
-    render(<ErrataMarker card={findCard("Tanglevine")} />);
+    const tanglevine = findCard("Tanglevine");
+
+    render(<ErrataMarker card={tanglevine} />);
 
     expect(screen.getByRole("img", { name: "Has errata" })).toHaveAttribute(
       "title",
-      ERRATA_HINT,
+      errataHint(tanglevine.id),
     );
   });
 
@@ -110,5 +112,12 @@ describe("errata marker on a grid tile", () => {
     expect(
       screen.queryByRole("img", { name: "Has errata" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("errataHint", () => {
+  it("points to the card's details when the wording is there, and to the Supplement when it is not", () => {
+    expect(errataHint(findCard("Tanglevine").id)).toContain("details");
+    expect(errataHint(findCard("Moonglow Faerie").id)).toContain("Supplement");
   });
 });
