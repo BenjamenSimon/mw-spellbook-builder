@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
+import { ExternalLink } from "@/components/external-link/ExternalLink";
 import { schoolCharges } from "@/core/rules/cardCost";
 import type { Card } from "@/core/rules/types";
 import { plural } from "@/core/text/plural";
 import { spellbookMage } from "@/data/catalog";
 import { hasErrata } from "@/data/collectionData";
+import { errataNotesFor, errataSource } from "@/data/errata";
 import { GlossaryText } from "@/features/shared/glossary-text/GlossaryText";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
-import { ERRATA_HINT } from "../ErrataMarker";
+import { errataHint } from "../ErrataMarker";
 import { StatusBadge } from "../StatusBadge";
 import { ZoomableImage } from "../zoomable-image/ZoomableImage";
 import styles from "./CardRow.module.css";
@@ -62,10 +64,70 @@ const MULTIPLIER_LABEL: Record<number, string> = {
   3: "opposed",
 };
 
+/** Paragraphs shown straight away; the rest of a long entry sits behind a toggle. */
+const PARAGRAPHS_SHOWN = 2;
+
+/**
+ * What the official Rules and Codex Supplement says about a card with errata,
+ * with the page it is on. A long entry shows its first paragraphs and keeps the
+ * rest behind a toggle.
+ */
+const ErrataNotes = ({ card }: { card: Card }) => {
+  const notes = errataNotesFor(card.id);
+
+  if (notes.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className={styles.errataNotes} aria-label="Errata wording">
+      <p className={styles.errataHeading} aria-hidden={true}>
+        Errata and notes
+      </p>
+      {notes.map((note) => {
+        const shown = note.paragraphs.slice(0, PARAGRAPHS_SHOWN);
+        const rest = note.paragraphs.slice(PARAGRAPHS_SHOWN);
+
+        return (
+          <div
+            key={`${note.page}-${note.paragraphs[0]}`}
+            className={styles.errataNote}
+          >
+            {shown.map((paragraph) => (
+              <p key={paragraph} className={styles.errataText}>
+                <GlossaryText text={paragraph} />
+              </p>
+            ))}
+            {rest.length > 0 ? (
+              <details className={styles.errataMore}>
+                <summary>
+                  Show{" "}
+                  {plural(rest.length, "more paragraph", "more paragraphs")}
+                </summary>
+                {rest.map((paragraph) => (
+                  <p key={paragraph} className={styles.errataText}>
+                    <GlossaryText text={paragraph} />
+                  </p>
+                ))}
+              </details>
+            ) : null}
+            <p className={styles.errataSource}>
+              <ExternalLink href={`${errataSource.url}#page=${note.page}`}>
+                {errataSource.title}, {errataSource.date}, page {note.page}
+              </ExternalLink>
+            </p>
+          </div>
+        );
+      })}
+    </section>
+  );
+};
+
 /**
  * The opened part of a card row or grid modal: the full card image and its game
  * text, with tappable terms. When a mage is selected, also shows the spellbook
- * cost breakdown. Cards with known errata show a badge.
+ * cost breakdown. Cards with errata show a badge and, where the Supplement has
+ * an entry for them, its wording.
  */
 export const CardDetails = ({ card }: { card: Card }) => {
   const spellbook = useSpellbookStore((state) => state.spellbook);
@@ -97,7 +159,7 @@ export const CardDetails = ({ card }: { card: Card }) => {
       ) : null}
       <div className={styles.text}>
         {hasErrata(card.id) ? (
-          <p className={styles.errataBadge} title={ERRATA_HINT}>
+          <p className={styles.errataBadge} title={errataHint(card.id)}>
             ⚠ Errata
           </p>
         ) : null}
@@ -147,6 +209,7 @@ export const CardDetails = ({ card }: { card: Card }) => {
             <GlossaryText text={text} />
           </p>
         ))}
+        <ErrataNotes card={card} />
       </div>
     </div>
   );
