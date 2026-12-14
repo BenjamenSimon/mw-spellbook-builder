@@ -332,10 +332,17 @@ for (const card of cards) {
 console.log(`Card copy counts: ${Object.keys(cardCopyCounts).length}`);
 
 // --- Mages: the same rules, by the id of the mage's image card ---
+// The spreadsheet files the Adramelech Warlock under another GUID than the
+// module the app is built from. It is the same mage (the OCTGN List calls it
+// "Adramelech Warlock"), and the set it gives is Forged in Fire.
+const SHEET_ID_OF_MAGE = {
+  "e7b094ae-8d94-4bda-81a5-73c11012ee52": "4f27a0aa-8ef2-42cc-ae24-1ae0bf0f8a64",
+};
 const provenanceMages = {};
 for (const id of MAGE_IMAGE_IDS) {
-  const counts = sheetRowByGuid.get(id)?.counts ?? PRODUCTS.map(() => 0);
-  const octgnSet = octgnSetByGuid.get(id) ?? "";
+  const sheetId = SHEET_ID_OF_MAGE[id] ?? id;
+  const counts = sheetRowByGuid.get(sheetId)?.counts ?? PRODUCTS.map(() => 0);
+  const octgnSet = octgnSetByGuid.get(sheetId) ?? "";
   let sets = PRODUCTS.filter((p, i) => p !== LG2 && counts[i] > 0);
   let source = sets.length > 0 ? "copies" : "none";
   if (sets.length === 0 && productForOctgnSet(octgnSet)) {

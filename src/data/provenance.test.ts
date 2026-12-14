@@ -77,8 +77,17 @@ describe("mage provenance", () => {
     }
   });
 
-  it("leaves the Adramelech Warlock unknown, as no source places it", () => {
-    expect(provenanceOf("adramelech-warlock")?.status).toBe("unknown");
+  it("places the Adramelech Warlock in Forged in Fire, where the spreadsheet files it by name", () => {
+    expect(provenanceOf("adramelech-warlock")).toMatchObject({
+      status: "printed",
+      sets: ["Forged in Fire"],
+    });
+  });
+
+  it("leaves no mage unknown", () => {
+    for (const id of magesById.keys()) {
+      expect(provenanceOf(id)?.status, id).not.toBe("unknown");
+    }
   });
 
   it("places a Core Set mage in both Core Set printings", () => {
