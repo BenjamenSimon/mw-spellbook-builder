@@ -91,12 +91,27 @@ describe("mage data integrity", () => {
     expect(magesById.size).toBe(mages.length);
   });
 
-  it("gives every mage a channeling", () => {
-    const arenaChanneling = 10;
+  it("gives each mage the channeling its rulebook or stats card gives", () => {
+    const high = 10;
+    const low = 9;
+    const lowChanneling = new Set([
+      "warlock",
+      "adramelech-warlock",
+      "beastmaster",
+      "johktari-beastmaster",
+      "priest",
+      "druid",
+      "warlord",
+      "anvil-throne-warlord",
+      "siren",
+      "paladin",
+    ]);
 
-    expect(mages.every((mage) => mage.channeling === arenaChanneling)).toBe(
-      true,
-    );
+    for (const mage of mages) {
+      expect(mage.channeling, mage.id).toBe(
+        lowChanneling.has(mage.id) ? low : high,
+      );
+    }
   });
 
   it("has an image file for every mage card", () => {
