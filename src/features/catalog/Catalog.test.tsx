@@ -1,13 +1,15 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EMPTY_FILTERS, filterCards } from "@/core/catalog/filterCards";
-import type { Spellbook } from "@/core/rules/types";
+import type { Card, Spellbook } from "@/core/rules/types";
 import { cards } from "@/data/catalog";
+import { PRODUCTS } from "@/data/collectionData";
 import {
   LIGHTNING_BOLT,
   smallSpellbook,
   wizard,
 } from "@/features/shared/testSpellbooks";
+import { useCollectionStore } from "@/store/useCollectionStore";
 import { Catalog } from "./Catalog";
 import { useCatalogFiltersStore } from "./useCatalogFilters";
 
@@ -430,5 +432,118 @@ describe("Catalog count", () => {
       `Showing 0 of ${legalCards.length} cards`,
     );
     expect(count()).toHaveAttribute("data-empty", "true");
+  });
+});
+
+const legalForWizard = filterCards(cards, EMPTY_FILTERS, wizard);
+
+const withStatus = (status: Card["status"]): Card => {
+  const card = legalForWizard.find((candidate) => candidate.status === status);
+
+  if (!card) {
+    throw new Error(`No ${status} card for the wizard`);
+  }
+
+  return card;
+};
+
+/** Sets the collection to one copy of each of these products, and no others. */
+const own = (...products: string[]) => {
+  useCollectionStore.setState({
+    productCopies: PRODUCTS.map((product) =>
+      products.includes(product) ? 1 : 0,
+    ),
+  });
+};
+
+const searchbox = () => screen.getByRole("searchbox", { name: "Search cards" });
+
+const search = async (query: string) => {
+  await userEvent.click(searchbox());
+  await userEvent.paste(query);
+};
+
+const showing = () => screen.getByText(/^Showing /);
+
+afterEach(() => {
+  useCollectionStore.getState().reset();
+});
+
+describe("Catalog owned sets", () => {
+  it("offers nothing to switch while no set is owned", () => {
+    renderCatalog();
+
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Show all sets" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lists the cards of the sets you own, and says so", async () => {
+    own("Core Set");
+    renderCatalog();
+
+    await search("fireball");
+
+    expect(rowNames()).toContain("Fireball");
+    expect(showing()).toHaveTextContent("from the sets you own");
+  });
+
+  it("hides the cards of other sets until you ask for all sets", async () => {
+    own("Core Set");
+    renderCatalog();
+
+    await search("acid ball");
+
+    expect(rowNames()).not.toContain("Acid Ball");
+    expect(showing()).toHaveAttribute("data-empty", "true");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show all sets" }),
+    );
+
+    expect(rowNames()).toContain("Acid Ball");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show only the sets you own" }),
+    );
+
+    expect(rowNames()).not.toContain("Acid Ball");
+  });
+});
+
+describe("Catalog owned sets with other filters", () => {
+  it("keeps a card no source places in a product, and drops one that is only planned", async () => {
+    const unknown = withStatus("unknown");
+    const concept = withStatus("concept");
+
+    own("Core Set");
+    renderCatalog();
+
+    await search(unknown.name);
+
+    expect(rowNames()).toContain(unknown.name);
+
+    await userEvent.clear(searchbox());
+    await userEvent.paste(concept.name);
+
+    expect(rowNames()).not.toContain(concept.name);
+  });
+
+  it("lets a set chip decide instead of the sets you own", async () => {
+    own("Core Set");
+    renderCatalog();
+
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Expansion/ }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Druid vs Necromancer" }),
+    );
+    await search("acid ball");
+
+    expect(rowNames()).toContain("Acid Ball");
+    expect(
+      screen.queryByRole("button", { name: "Show all sets" }),
+    ).not.toBeInTheDocument();
   });
 });

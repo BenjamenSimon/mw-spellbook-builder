@@ -9,11 +9,11 @@ import type { Mage } from "@/core/rules/types";
 
 /**
  * A chip group in the filter bar: every filter but the search query and the
- * "Only" switch.
+ * two switches.
  */
 export type FilterGroupKey = Exclude<
   keyof CatalogFilters,
-  "query" | "onlyCards"
+  "query" | "onlyCards" | "showUnowned"
 >;
 
 export type FilterValue = CatalogFilters[FilterGroupKey][number];
@@ -74,13 +74,19 @@ export const useCatalogFilters = (mage: Mage) => {
     setFilters(mageId, (current) => withScope(current, scope, mage));
   };
 
-  /** Clears the chips and keeps the search query. */
+  /** Whether to look beyond the sets the player owns. */
+  const setShowUnowned = (showUnowned: boolean) => {
+    setFilters(mageId, (current) => ({ ...current, showUnowned }));
+  };
+
+  /** Clears the chips and keeps the search query and the sets shown. */
   const clearChips = () => {
     setFilters(mageId, (current) => ({
       ...EMPTY_FILTERS,
       query: current.query,
+      showUnowned: current.showUnowned,
     }));
   };
 
-  return { filters, setQuery, toggle, setScope, clearChips };
+  return { filters, setQuery, toggle, setScope, setShowUnowned, clearChips };
 };
