@@ -17,6 +17,11 @@ export interface CatalogFilters {
   levels: number[];
   /** Only the "X Only" cards, which the mage can use and most others cannot. */
   onlyCards: boolean;
+  /**
+   * Look beyond the sets the player owns. While a collection is set and no set
+   * chip is picked, the catalog lists only the sets they own, unless this is on.
+   */
+  showUnowned: boolean;
 }
 
 export const EMPTY_FILTERS: CatalogFilters = {
@@ -27,6 +32,7 @@ export const EMPTY_FILTERS: CatalogFilters = {
   expansions: [],
   levels: [],
   onlyCards: false,
+  showUnowned: false,
 };
 
 /** Selects a value that is not selected, and unselects one that is. */
