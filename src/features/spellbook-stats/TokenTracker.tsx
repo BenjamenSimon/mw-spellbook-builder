@@ -1,79 +1,69 @@
-import type { Spellbook } from "@/core/rules/types";
+import type { Card, Spellbook } from "@/core/rules/types";
+import { tokensNeeded } from "@/core/stats/tokens";
 import { cardsById } from "@/data/catalog";
 import styles from "./TokenTracker.module.css";
 
-/**
- * Condition tokens that need physical markers at the table. Names must match
- * the glossary and card text exactly (case-insensitive).
- * Source: glossary.json — all 10 condition types are enumerated there.
- */
-const CONDITION_TOKENS = [
-  "Burn",
-  "Corrode",
-  "Daze",
-  "Poison",
-  "Rot",
-  "Sleep",
-  "Slow",
-  "Stuck",
-  "Stun",
-  "Tainted",
-] as const;
+/** The counters every game needs, whatever the spellbook holds. */
+const ALWAYS_NEEDED = ["Mana", "Damage"] as const;
 
-/**
- * Tests whether a card's oracle text mentions a condition as a whole word.
- * Uses a word-boundary regex so "Burnproof" does not match "Burn".
- */
-const textMentions = (text: string, token: string): boolean =>
-  new RegExp(`\\b${token}\\b`, "i").test(text);
+interface TokenListProps {
+  label: string;
+  tokens: readonly string[];
+  /** Shown with less weight, as there is nothing to check. */
+  always?: boolean;
+  /** What to say when there are none. Without it, an empty list is left out. */
+  none?: string;
+}
+
+const TokenList = ({ label, tokens, always = false, none }: TokenListProps) => {
+  if (tokens.length === 0 && none === undefined) {
+    return null;
+  }
+
+  return (
+    <div className={styles.section}>
+      <span className={styles.label}>{label}</span>
+      {tokens.length > 0 ? (
+        <ul className={styles.list}>
+          {tokens.map((token) => (
+            <li key={token} className={styles.token} data-always={always}>
+              {token}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.none}>{none}</p>
+      )}
+    </div>
+  );
+};
 
 interface TokenTrackerProps {
   spellbook: Spellbook;
 }
 
 /**
- * Which condition tokens the current spellbook requires at the table. Scans
- * the oracle text of every card in the spellbook and shows only conditions
- * that actually appear. Mana and Damage markers are always required.
+ * The markers and counters the current spellbook calls for at the table: the
+ * mana and damage counters every game needs, the conditions and other counters
+ * its cards can cause, and the markers of the mage's own ability.
  */
 export const TokenTracker = ({ spellbook }: TokenTrackerProps) => {
-  const combinedText = Object.entries(spellbook.counts)
-    .filter(([, n]) => n > 0)
+  const cards = Object.entries(spellbook.counts)
+    .filter(([, copies]) => copies > 0)
     .map(([id]) => cardsById.get(id))
-    .filter(Boolean)
-    .map((card) => [card?.effect, card?.abilityBar, card?.attackBar].join(" "))
-    .join(" ");
-
-  const neededConditions = CONDITION_TOKENS.filter((token) =>
-    textMentions(combinedText, token),
-  );
+    .filter((card): card is Card => card !== undefined);
+  const needed = tokensNeeded(cards, spellbook.mageId);
 
   return (
     <div className={styles.tracker}>
-      <div className={styles.section}>
-        <span className={styles.label}>Always needed</span>
-        <ul className={styles.list}>
-          {(["Mana", "Damage"] as const).map((t) => (
-            <li key={t} className={styles.token} data-always={true}>
-              {t}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className={styles.section}>
-        <span className={styles.label}>Conditions used</span>
-        {neededConditions.length > 0 ? (
-          <ul className={styles.list}>
-            {neededConditions.map((t) => (
-              <li key={t} className={styles.token}>
-                {t}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.none}>None.</p>
-        )}
-      </div>
+      <TokenList label="Always needed" tokens={ALWAYS_NEEDED} always={true} />
+      <TokenList
+        label="Conditions used"
+        tokens={needed.conditions}
+        none="None."
+      />
+      <TokenList label="Other tokens used" tokens={needed.spellTokens} />
+      <TokenList label="Mage markers" tokens={needed.mageMarkers} />
     </div>
   );
 };
