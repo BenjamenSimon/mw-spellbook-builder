@@ -39,7 +39,14 @@ describe("inOwnedSets", () => {
   });
 
   it("keeps a card no source places in a product, as it may be theirs", () => {
-    expect(inOwnedSets(withStatus("unknown"), owning("Core Set"))).toBe(true);
+    const unplaced: Card = {
+      ...named("Fireball"),
+      id: "unplaced",
+      sets: [],
+      status: "unknown",
+    };
+
+    expect(inOwnedSets(unplaced, owning("Core Set"))).toBe(true);
   });
 
   it("leaves out a card found only in a planned set", () => {

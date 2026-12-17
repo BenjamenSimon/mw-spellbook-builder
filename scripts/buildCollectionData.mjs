@@ -22,7 +22,8 @@
  * A card's sets come from, in order of trust: the spreadsheet's copy counts,
  * the product its printed card code belongs to, the OCTGN set it is filed
  * under. A card in none of these is "unknown"; a card only planned for the
- * unreleased Lost Grimoire Vol. 2 is "concept".
+ * unreleased Lost Grimoire Vol. 2 is "concept", including the cards listed in
+ * SEEN_IN_LG2_THREAD below.
  */
 
 import { readFileSync, writeFileSync } from "fs";
@@ -71,6 +72,24 @@ const PROMO = "Promo";
 const LG2_INDEX = PRODUCTS.indexOf(LG2);
 const PROMO_INDEX = PRODUCTS.indexOf(PROMO);
 const isAcademyProduct = (name) => name.startsWith("Academy");
+
+// Cards that neither the spreadsheet nor OCTGN places, but that the maintainer
+// has seen on page 3 of the Lost Grimoire Vol. 2 playtest thread (checked
+// 17 December 2026): https://boardgamegeek.com/thread/2614149
+const SEEN_IN_LG2_THREAD = new Set([
+  "a9ed42c1-ffb4-4f92-8c4e-c5aaac3b4605", // Cobra Stance
+  "7df7baa0-68f3-417f-9021-3647b78d7ee8", // Dojo
+  "8dedcf45-d654-4684-9748-26a4acfed3d0", // Horse Stance
+  "4c8c30e6-b3fe-44d8-82dd-9c2d2c7ce7aa", // Ketsuro Sentinel
+  "cbb8f012-66fd-4110-a8e3-ba5ef92dbbef", // Levitation
+  "428e80d3-9296-4a50-8955-905621821abb", // Sistarran Temple
+  "c535184a-a9fb-401d-8f30-b505216fe71e", // Sohei Disciple
+  "acd31b98-4e7c-4ea4-a9e4-023cb82d112f", // Spark Elemental
+  "4a2cc3f4-b3e0-4da2-a2d8-805cc00e1349", // Teleportation Scrolls
+  "af34450c-a191-4b5c-8658-31c670979cf4", // Temporal Aid
+  "e281463b-47cd-4a50-b3bb-1b9a2861d3a3", // Tiger Stance
+  "dfe3be2b-e227-4499-a23a-9bc779e849c0", // Voltaric Veil
+]);
 
 // Mage image card IDs from src/data/mages.ts. Used to identify mage rows
 // in the xlsx and build the mage provenance.
@@ -315,7 +334,11 @@ for (const card of cards) {
     stats.codeDisagrees.push(`${card.name}: copies ${sets.join("/")} vs code ${printedCode}`);
   }
 
-  const planned = isPlannedSet(octgnSet) || counts[LG2_INDEX] > 0;
+  let planned = isPlannedSet(octgnSet) || counts[LG2_INDEX] > 0;
+  if (sets.length === 0 && !planned && SEEN_IN_LG2_THREAD.has(id)) {
+    planned = true;
+    source = "thread";
+  }
   const status = statusOf(sets, planned);
   bump(stats.bySource, source);
   bump(stats.byStatus, status);
@@ -330,6 +353,7 @@ for (const card of cards) {
   if (counts.some((c) => c > 0)) cardCopyCounts[id] = counts;
 }
 console.log(`Card copy counts: ${Object.keys(cardCopyCounts).length}`);
+console.log(`Placed by the Lost Grimoire 2 thread: ${stats.bySource.thread ?? 0} of ${SEEN_IN_LG2_THREAD.size}`);
 
 // --- Mages: the same rules, by the id of the mage's image card ---
 // The spreadsheet files the Adramelech Warlock under another GUID than the
