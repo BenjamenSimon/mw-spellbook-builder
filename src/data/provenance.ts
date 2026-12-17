@@ -13,8 +13,8 @@ export interface Provenance {
   status: CardStatus;
   /**
    * What placed it: "copies" (the spreadsheet counts it in a product), "code"
-   * (its printed card code), "octgn" (the OCTGN set it is filed under) or
-   * "none".
+   * (its printed card code), "octgn" (the OCTGN set it is filed under),
+   * "thread" (seen in the Lost Grimoire 2 playtest thread) or "none".
    */
   source: string;
   /** The printed card code, such as "MW1A04", when known. */

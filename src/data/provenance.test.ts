@@ -46,11 +46,16 @@ describe("card provenance", () => {
     );
   });
 
-  it("leaves Teleportation Scrolls without a set rather than guessing", () => {
+  it("files a card seen only in the Lost Grimoire 2 thread as concept", () => {
     expect(named("Teleportation Scrolls")[0]).toMatchObject({
       sets: [],
-      status: "unknown",
+      plannedIn: ["Lost Grimoire Vol. 2"],
+      status: "concept",
     });
+  });
+
+  it("leaves no card unknown", () => {
+    expect(cards.filter((card) => card.status === "unknown")).toEqual([]);
   });
 
   it("keeps a promo that is also planned for Lost Grimoire Vol. 2 a promo", () => {

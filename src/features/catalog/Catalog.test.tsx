@@ -513,19 +513,13 @@ describe("Catalog owned sets", () => {
 });
 
 describe("Catalog owned sets with other filters", () => {
-  it("keeps a card no source places in a product, and drops one that is only planned", async () => {
-    const unknown = withStatus("unknown");
+  it("drops a card that is only planned", async () => {
     const concept = withStatus("concept");
 
     own("Core Set");
     renderCatalog();
 
-    await search(unknown.name);
-
-    expect(rowNames()).toContain(unknown.name);
-
-    await userEvent.clear(searchbox());
-    await userEvent.paste(concept.name);
+    await search(concept.name);
 
     expect(rowNames()).not.toContain(concept.name);
   });
