@@ -79,6 +79,10 @@ export const ownedCopies = (
 export const isCollectionActive = (productCopies: number[]): boolean =>
   productCopies.some((n) => n > 0);
 
+/** The names of the products the player has at least one copy of. */
+export const ownedProducts = (productCopies: number[]): string[] =>
+  PRODUCTS.filter((_, index) => (productCopies[index] ?? 0) > 0);
+
 interface CollectionState {
   productCopies: number[];
   /**

@@ -12,7 +12,7 @@ import { useViewMode } from "@/features/shared/view-switch/useViewMode";
 import { ViewSwitch } from "@/features/shared/view-switch/ViewSwitch";
 import styles from "./Catalog.module.css";
 import { FilterBar } from "./filter-bar/FilterBar";
-import { type OwnedSetsState, useCatalogCards } from "./useCatalogCards";
+import { useCatalogCards, useLegalCards } from "./useCatalogCards";
 import { useCatalogFilters } from "./useCatalogFilters";
 
 /**
@@ -29,40 +29,6 @@ const inSpellbookLabel = (
   return `${spellbookGroup.copies} in spellbook · ${plural(spellbookGroup.points, "pt", "pts")}`;
 };
 
-interface ResultCountProps {
-  shown: number;
-  legal: number;
-  ownedSets: OwnedSetsState;
-  onShowUnowned: (showUnowned: boolean) => void;
-}
-
-/**
- * How many of the cards the mage can use are listed, with the switch between
- * the sets the player owns and all sets while a collection is set.
- */
-const ResultCount = ({
-  shown,
-  legal,
-  ownedSets,
-  onShowUnowned,
-}: ResultCountProps) => (
-  <p className={styles.count} data-empty={shown === 0}>
-    Showing {shown} of {plural(legal, "card", "cards")}
-    {ownedSets.inPlay ? (
-      <>
-        {ownedSets.only ? " from the sets you own" : ""}
-        <button
-          type="button"
-          className={styles.countToggle}
-          onClick={() => onShowUnowned(ownedSets.only)}
-        >
-          {ownedSets.only ? "Show all sets" : "Show only the sets you own"}
-        </button>
-      </>
-    ) : null}
-  </p>
-);
-
 /**
  * Every card the mage can use, filtered and grouped by type, each with its cost
  * and a stepper. Memoized so the builder can render again under the Quick
@@ -70,17 +36,16 @@ const ResultCount = ({
  */
 export const Catalog = memo(
   ({ spellbook, mage, onAdd, onRemove }: BuilderPanelProps) => {
-    const { filters, setQuery, toggle, setScope, setShowUnowned, clearChips } =
-      useCatalogFilters(mage);
+    const { legalCards, options } = useLegalCards(mage);
+    const { filters, setQuery, toggle, setScope, clearChips } =
+      useCatalogFilters(mage, options.expansions);
     const { view, setView } = useViewMode("catalog");
-    const {
+    const { shownCards, groups, spellbookGroupsByType } = useCatalogCards(
+      spellbook,
+      mage,
+      filters,
       legalCards,
-      options,
-      shownCards,
-      groups,
-      spellbookGroupsByType,
-      ownedSets,
-    } = useCatalogCards(spellbook, mage, filters);
+    );
 
     // Collapsed to browse by type; open while searching or filtering, so the
     // matches show.
@@ -99,13 +64,11 @@ export const Catalog = memo(
         >
           <ViewSwitch view={view} onChange={setView} />
         </FilterBar>
-        {filtering || ownedSets.inPlay ? (
-          <ResultCount
-            shown={shownCards.length}
-            legal={legalCards.length}
-            ownedSets={ownedSets}
-            onShowUnowned={setShowUnowned}
-          />
+        {filtering ? (
+          <p className={styles.count} data-empty={shownCards.length === 0}>
+            Showing {shownCards.length} of{" "}
+            {plural(legalCards.length, "card", "cards")}
+          </p>
         ) : null}
         {groups.map((group) => (
           <TypeSection

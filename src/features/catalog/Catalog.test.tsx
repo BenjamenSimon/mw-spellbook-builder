@@ -1,8 +1,8 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EMPTY_FILTERS, filterCards } from "@/core/catalog/filterCards";
-import type { Card, Spellbook } from "@/core/rules/types";
-import { cards } from "@/data/catalog";
+import type { Card, Mage, Spellbook } from "@/core/rules/types";
+import { cards, magesById } from "@/data/catalog";
 import { PRODUCTS } from "@/data/collectionData";
 import {
   LIGHTNING_BOLT,
@@ -22,14 +22,17 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-const renderCatalog = (spellbook: Spellbook = smallSpellbook) => {
+const renderCatalog = (
+  spellbook: Spellbook = smallSpellbook,
+  mage: Mage = wizard,
+) => {
   const onAdd = vi.fn();
   const onRemove = vi.fn();
 
   render(
     <Catalog
       spellbook={spellbook}
-      mage={wizard}
+      mage={mage}
       onAdd={onAdd}
       onRemove={onRemove}
     />,
@@ -469,51 +472,81 @@ afterEach(() => {
   useCollectionStore.getState().reset();
 });
 
+const expansionToggle = () =>
+  screen.getByRole("button", { name: /^Expansion/ });
+
+/** Opens the filter panel and its Expansion group. */
+const openExpansions = async () => {
+  await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+  await userEvent.click(expansionToggle());
+};
+
+/** An Expansion chip, picked or not. */
+const chip = (name: string, pressed: boolean) =>
+  screen.getByRole("button", { name, pressed });
+
+const mageNamed = (id: string): Mage => {
+  const mage = magesById.get(id);
+
+  if (!mage) {
+    throw new Error(`No mage ${id}`);
+  }
+
+  return mage;
+};
+
 describe("Catalog owned sets", () => {
-  it("offers nothing to switch while no set is owned", () => {
+  it("starts with no filters while no set is owned", () => {
     renderCatalog();
 
     expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Show all sets" }),
-    ).not.toBeInTheDocument();
   });
 
-  it("lists the cards of the sets you own, and says so", async () => {
+  it("starts with the sets you own picked, as if you had picked them", async () => {
+    own("Core Set", "Druid vs Necromancer");
+    renderCatalog();
+
+    await openExpansions();
+
+    expect(expansionToggle()).toHaveTextContent("Expansion (2)");
+    expect(chip("Core Set", true)).toBeInTheDocument();
+    expect(chip("Druid vs Necromancer", true)).toBeInTheDocument();
+    expect(chip("Planned only (concept)", false)).toBeInTheDocument();
+    expect(showing()).toBeInTheDocument();
+  });
+
+  it("lists the cards of the sets you own, not those of other sets", async () => {
     own("Core Set");
     renderCatalog();
 
     await search("fireball");
 
     expect(rowNames()).toContain("Fireball");
-    expect(showing()).toHaveTextContent("from the sets you own");
-  });
 
-  it("hides the cards of other sets until you ask for all sets", async () => {
-    own("Core Set");
-    renderCatalog();
-
-    await search("acid ball");
+    await userEvent.clear(searchbox());
+    await userEvent.paste("acid ball");
 
     expect(rowNames()).not.toContain("Acid Ball");
     expect(showing()).toHaveAttribute("data-empty", "true");
-
-    await userEvent.click(
-      screen.getByRole("button", { name: "Show all sets" }),
-    );
-
-    expect(rowNames()).toContain("Acid Ball");
-
-    await userEvent.click(
-      screen.getByRole("button", { name: "Show only the sets you own" }),
-    );
-
-    expect(rowNames()).not.toContain("Acid Ball");
   });
 });
 
-describe("Catalog owned sets with other filters", () => {
-  it("drops a card that is only planned", async () => {
+describe("Catalog owned sets for each mage", () => {
+  it("starts another mage from the collection, not from the last mage's chips", async () => {
+    const warlock = mageNamed("warlock");
+
+    own("Core Set");
+    renderCatalog();
+    await openExpansions();
+    await userEvent.click(chip("Druid vs Necromancer", false));
+    cleanup();
+    renderCatalog({ mageId: warlock.id, counts: {} }, warlock);
+    await openExpansions();
+
+    expect(expansionToggle()).toHaveTextContent("Expansion (1)");
+  });
+
+  it("leaves out a card that is only planned", async () => {
     const concept = withStatus("concept");
 
     own("Core Set");
@@ -523,21 +556,49 @@ describe("Catalog owned sets with other filters", () => {
 
     expect(rowNames()).not.toContain(concept.name);
   });
+});
 
-  it("lets a set chip decide instead of the sets you own", async () => {
+describe("Catalog owned sets and your own picks", () => {
+  it("lets you pick and unpick a chip", async () => {
     own("Core Set");
     renderCatalog();
 
-    await userEvent.click(screen.getByRole("button", { name: "Filters" }));
-    await userEvent.click(screen.getByRole("button", { name: /^Expansion/ }));
-    await userEvent.click(
-      screen.getByRole("button", { name: "Druid vs Necromancer" }),
-    );
+    await openExpansions();
+    await userEvent.click(chip("Druid vs Necromancer", false));
     await search("acid ball");
 
+    expect(expansionToggle()).toHaveTextContent("Expansion (2)");
     expect(rowNames()).toContain("Acid Ball");
-    expect(
-      screen.queryByRole("button", { name: "Show all sets" }),
-    ).not.toBeInTheDocument();
+
+    await userEvent.click(chip("Druid vs Necromancer", true));
+
+    expect(expansionToggle()).toHaveTextContent("Expansion (1)");
+    expect(rowNames()).not.toContain("Acid Ball");
+  });
+
+  it("clears the picked sets with Clear", async () => {
+    own("Core Set");
+    renderCatalog();
+
+    await openExpansions();
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+
+    expect(expansionToggle()).toHaveTextContent(/^Expansion$/);
+    expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
+  });
+
+  it("follows the collection until you change a filter", async () => {
+    own("Core Set");
+    renderCatalog();
+    await openExpansions();
+
+    act(() => own("Core Set", "Druid vs Necromancer"));
+
+    expect(expansionToggle()).toHaveTextContent("Expansion (2)");
+
+    await userEvent.click(chip("Druid vs Necromancer", true));
+    act(() => own("Core Set", "Druid vs Necromancer", "Forged in Fire"));
+
+    expect(expansionToggle()).toHaveTextContent("Expansion (1)");
   });
 });

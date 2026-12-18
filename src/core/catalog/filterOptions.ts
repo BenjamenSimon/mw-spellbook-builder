@@ -5,6 +5,7 @@ import {
   SCHOOLS,
   type School,
 } from "@/core/rules/types";
+import { PRODUCTS } from "@/data/collectionData";
 import { cardSets, isStandIn } from "./cardSets";
 import { TYPE_ORDER } from "./groupByType";
 
@@ -22,11 +23,27 @@ export interface FilterOptions {
 const sortedUnique = (values: string[]): string[] =>
   [...new Set(values)].sort((left, right) => left.localeCompare(right));
 
-/** Products alphabetically, then the stand-ins for cards without a product. */
+const NOT_LISTED = -1;
+
+/**
+ * Where a set sits in the Collection's order. A name the Collection does not
+ * list goes after those it does.
+ */
+const collectionIndex = (set: string): number => {
+  const index = PRODUCTS.indexOf(set);
+
+  return index === NOT_LISTED ? PRODUCTS.length : index;
+};
+
+/**
+ * Products in the Collection dialog's order, then the stand-ins for cards
+ * without a product.
+ */
 const sortedSets = (values: string[]): string[] =>
   [...new Set(values)].sort(
     (left, right) =>
       Number(isStandIn(left)) - Number(isStandIn(right)) ||
+      collectionIndex(left) - collectionIndex(right) ||
       left.localeCompare(right),
   );
 
