@@ -1,4 +1,5 @@
 import rawData from "./collectionData.json";
+import errataData from "./errata.json";
 
 /**
  * Physical products the user may own. The index matches the positions in
@@ -14,10 +15,13 @@ export const PRODUCTS: string[] = rawData.products;
 export const cardCopyCounts: Record<string, number[]> = rawData.cardCopyCounts;
 
 /**
- * Card GUIDs (lowercase) that have official errata per the Codex.
- * Source: sjsujt's Card List v4.xlsx, "Errata List" sheet.
+ * Card GUIDs (lowercase) that have official errata: the cards whose entries in
+ * the Rules and Codex Supplement carry its yellow highlight. Generated, with
+ * the wording, by scripts/buildErrata.mjs.
  */
-export const errataCardIds: Set<string> = new Set(rawData.errataCardIds);
+export const errataCardIds: Set<string> = new Set(
+  Object.keys(errataData.notes),
+);
 
 /** Whether the card has official errata. */
 export const hasErrata = (cardId: string): boolean =>

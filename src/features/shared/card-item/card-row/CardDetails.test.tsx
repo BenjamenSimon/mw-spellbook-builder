@@ -5,7 +5,6 @@ import { hasErrata } from "@/data/collectionData";
 import { errataSource } from "@/data/errata";
 import { resetSpellbookStore, wizard } from "@/features/shared/testSpellbooks";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
-import { errataHint } from "../ErrataMarker";
 import { CardDetails } from "./CardDetails";
 
 const findCard = (name: string) => {
@@ -115,12 +114,9 @@ describe("CardDetails errata wording", () => {
     expect(screen.queryByText(/more paragraph/)).not.toBeInTheDocument();
   });
 
-  it("shows only the badge for a flagged card the Supplement has no entry for", () => {
-    const moonglow = flaggedCard("Moonglow Faerie");
+  it("shows no errata wording for a card without errata", () => {
+    render(<CardDetails card={findCard("Fireball")} />);
 
-    render(<CardDetails card={moonglow} />);
-
-    expect(screen.getByTitle(errataHint(moonglow.id))).toBeInTheDocument();
     expect(
       screen.queryByRole("region", { name: "Errata wording" }),
     ).not.toBeInTheDocument();
