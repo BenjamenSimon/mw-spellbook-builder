@@ -2,7 +2,9 @@
  * Builds two data files from sjsujt's Mage Wars Arena Card List v4.xlsx:
  *
  *   src/data/collectionData.json  copies of each card per product (for the
- *                                 collection tracker) and the errata flags
+ *                                 collection tracker) and the spreadsheet's
+ *                                 errata flags, which scripts/buildErrata.mjs
+ *                                 only uses as a cross-check
  *   src/data/provenance.json      the products each card and mage appears in,
  *                                 whether it was ever printed, and the source
  *
@@ -384,6 +386,8 @@ for (const id of MAGE_IMAGE_IDS) {
 }
 
 // --- Errata List sheet ---
+// The app's errata flags come from the Supplement (scripts/buildErrata.mjs);
+// the spreadsheet's flags are kept only to cross-check them.
 // The "Errata?" column marks errata in print. "LG2 Planned Errata" is a separate
 // column for changes planned in the unreleased Lost Grimoire Vol. 2; those are
 // not errata yet, so they are ignored here.
@@ -392,7 +396,7 @@ const errataColumn = errataRows[0].map(clean).indexOf("Errata?");
 if (errataColumn < 0) {
   throw new Error('The Errata List sheet has no "Errata?" column');
 }
-const errataCardIds = new Set();
+const sheetErrataCardIds = new Set();
 const cardsById = new Map(cards.map((c) => [c.id.toLowerCase(), c]));
 
 for (const row of errataRows.slice(1)) {
@@ -401,18 +405,18 @@ for (const row of errataRows.slice(1)) {
   if (!row[errataColumn]) continue;
   const guid = nameToGuid.get(name.trim());
   if (guid && cardsById.has(guid)) {
-    errataCardIds.add(guid);
+    sheetErrataCardIds.add(guid);
     continue;
   }
   // Fuzzy match by card name
   for (const card of cards) {
     if (card.name.toLowerCase() === String(name).toLowerCase()) {
-      errataCardIds.add(card.id.toLowerCase());
+      sheetErrataCardIds.add(card.id.toLowerCase());
       break;
     }
   }
 }
-console.log(`Errata cards: ${errataCardIds.size}`);
+console.log(`Spreadsheet errata flags: ${sheetErrataCardIds.size}`);
 
 // --- Write: one card per line keeps the diffs readable ---
 const oneLinePerKey = (obj) =>
@@ -424,7 +428,7 @@ const oneLinePerKey = (obj) =>
 
 writeFileSync(
   COLLECTION_PATH,
-  `{\n  "products": ${JSON.stringify(PRODUCTS)},\n  "cardCopyCounts": ${oneLinePerKey(cardCopyCounts)},\n  "errataCardIds": ${JSON.stringify([...errataCardIds].sort())}\n}\n`,
+  `{\n  "products": ${JSON.stringify(PRODUCTS)},\n  "cardCopyCounts": ${oneLinePerKey(cardCopyCounts)},\n  "sheetErrataCardIds": ${JSON.stringify([...sheetErrataCardIds].sort())}\n}\n`,
 );
 writeFileSync(
   PROVENANCE_PATH,

@@ -1,6 +1,6 @@
 /**
- * Builds src/data/errata.json: what Arcane Wonders' official Rules and Codex
- * Supplement says about each card flagged as having errata (issues #7, #14).
+ * Builds src/data/errata.json: which cards have errata and what Arcane Wonders'
+ * official Rules and Codex Supplement says about each (issues #7, #14).
  *
  * Usage:
  *   node scripts/buildErrata.mjs [path-to-pdf] [--list] [--shape]
@@ -13,14 +13,16 @@
  *
  * The section "SPELLS: Clarifications and Errata" has one entry per card: its
  * name (with its product in brackets when it needs one), then the notes. We
- * keep the entries of the flagged cards, each with the page it starts on. The
- * printed page numbers are the PDF's own page numbers.
+ * keep the entries of the cards with errata, each with the page it starts on.
+ * The page numbers are the PDF's own page numbers.
  *
  * The Supplement marks errata with a yellow highlight, which the text layer
- * does not carry. So which cards count as having errata still comes from the
- * spreadsheet flags in collectionData.json. The report lists the flagged cards
- * the Supplement has no entry for, and the entries that read like errata but
- * are not flagged.
+ * does not carry. HIGHLIGHTED below lists the cards whose entries carry it, and
+ * the errata flags in the app follow that list, through errata.json. The
+ * spreadsheet's flags in collectionData.json are only a cross-check. The report
+ * lists the highlighted cards the Supplement has no entry for, where the
+ * spreadsheet disagrees, and the entries that read like errata but are not
+ * highlighted.
  *
  * --list   also lists every entry found, to check the headings.
  * --shape  also shows how each kept entry was split into paragraphs.
@@ -53,6 +55,42 @@ const BULLET = /^[\uFFFD•]/;
 const READS_LIKE_ERRATA =
   /current text|has been updated|updated to|now reads?|now has|now gains?|added the|changed to/i;
 
+/**
+ * The cards whose entries in the Supplement carry the yellow highlight, its
+ * mark for errata. Checked on 18 December 2026 with pdf.js, which lists the
+ * yellow fills behind the text: 57 shapes on pages 25 to 46, one per
+ * highlighted line, all inside the entries of these cards. Akiro's Favor reads
+ * like errata but carries no highlight, so it is left out.
+ */
+const HIGHLIGHTED = [
+  "Akiro's Hammer",
+  "Ballista",
+  "Battle Fury",
+  "Decoy",
+  "Drain Soul",
+  "Force Bash",
+  "Force Push",
+  "Garrison Post",
+  "Gate to Hell",
+  "Ghoul Rot",
+  "Goblin Builder",
+  "Hand of Bim-Shalla",
+  "Hydrothermal Vent",
+  "Idol of Pestilence",
+  "Malacoda",
+  "Mind Control",
+  "Mohktari, Great Tree of Life",
+  "Moonglow Amulet",
+  "Reverse Attack",
+  "Reverse Magic",
+  "Rouse the Beast",
+  "Skeletal Sentry",
+  "Stumble",
+  "Tanglevine",
+  "Temple of Light",
+  "Wizard's Tower",
+];
+
 const args = process.argv.slice(2);
 const listAll = args.includes("--list");
 const showShape = args.includes("--shape");
@@ -63,11 +101,20 @@ const key = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const rawCards = readJson("src/data/cards.json");
 const cards = Array.isArray(rawCards) ? rawCards : rawCards.cards;
-const flaggedIds = new Set(
-  readJson("src/data/collectionData.json").errataCardIds,
+const sheetIds = new Set(
+  readJson("src/data/collectionData.json").sheetErrataCardIds,
 );
-const flagged = cards.filter((card) => flaggedIds.has(card.id.toLowerCase()));
+const flagged = cards.filter((card) => HIGHLIGHTED.includes(card.name));
 const nameOfKey = new Map(cards.map((card) => [key(card.name), card.name]));
+
+// Each highlighted name must be exactly one card, or the flags would drift.
+for (const name of HIGHLIGHTED) {
+  const matches = cards.filter((card) => card.name === name).length;
+
+  if (matches !== 1) {
+    throw new Error(`${name} matches ${matches} cards, expected one`);
+  }
+}
 
 const pages = execFileSync("pdftotext", ["-layout", pdfPath, "-"], {
   encoding: "utf8",
@@ -177,6 +224,16 @@ writeFileSync(
 );
 
 const flaggedNames = new Set(flagged.map((card) => card.name));
+const sheetNames = new Set(
+  cards
+    .filter((card) => sheetIds.has(card.id.toLowerCase()))
+    .map((card) => card.name),
+);
+const listed = (names) => [...names].sort().join(", ") || "none";
+const sheetOnly = [...sheetNames].filter((name) => !flaggedNames.has(name));
+const highlightedOnly = [...flaggedNames].filter(
+  (name) => !sheetNames.has(name),
+);
 const lookalikes = [
   ...new Set(
     entries
@@ -197,12 +254,16 @@ if (listAll) {
 
 console.log(`Entries in the section: ${entries.length}`);
 console.log(
-  `Flagged cards with wording: ${Object.keys(notes).length} of ${flagged.length}`,
+  `Highlighted cards with wording: ${Object.keys(notes).length} of ${flagged.length}`,
 );
 console.log(
-  `Flagged, but no entry in the Supplement: ${without.join(", ") || "none"}`,
+  `Highlighted, but no entry in the Supplement: ${without.join(", ") || "none"}`,
+);
+console.log(`Flagged by the spreadsheet, not highlighted: ${listed(sheetOnly)}`);
+console.log(
+  `Highlighted, not flagged by the spreadsheet: ${listed(highlightedOnly)}`,
 );
 console.log(
-  `Entries that read like errata but are not flagged: ${lookalikes.join("; ") || "none"}`,
+  `Entries that read like errata but are not highlighted: ${lookalikes.join("; ") || "none"}`,
 );
 console.log(`Wrote ${OUTPUT}`);

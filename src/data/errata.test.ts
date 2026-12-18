@@ -2,9 +2,7 @@ import { cards } from "@/data/catalog";
 import { errataCardIds } from "./collectionData";
 import { errataNotesFor, errataSource } from "./errata";
 
-// Flagged, but the Supplement has no entry for it. It does have one for the
-// Moonglow Amulet, which is not flagged. See issue #7.
-const FLAGGED_WITHOUT_ENTRY = ["Moonglow Faerie"];
+const FLAGGED_CARDS = 26;
 const TANGLEVINE_PAGE = 44;
 const ROUSE_THE_BEAST_ENTRIES = 2;
 
@@ -18,12 +16,12 @@ const notesOf = (name: string) =>
     .flatMap((card) => errataNotesFor(card.id));
 
 describe("errata wording", () => {
-  it("covers every flagged card the Supplement has an entry for", () => {
+  it("has wording for every flagged card", () => {
     const missing = flagged
       .filter((card) => errataNotesFor(card.id).length === 0)
       .map((card) => card.name);
 
-    expect(missing).toEqual(FLAGGED_WITHOUT_ENTRY);
+    expect(missing).toEqual([]);
   });
 
   it("gives every note a page and its paragraphs", () => {
@@ -70,5 +68,18 @@ describe("errata wording", () => {
 
   it("says where the wording comes from", () => {
     expect(errataSource.url).toContain("arcanewonders.com");
+  });
+});
+
+describe("errata flags", () => {
+  it("follow the Supplement's yellow highlight, not the spreadsheet's list", () => {
+    const names = flagged.map((card) => card.name);
+
+    expect(names).toHaveLength(FLAGGED_CARDS);
+    expect(names).toContain("Moonglow Amulet");
+    expect(names).toContain("Wizard's Tower");
+    expect(names).not.toContain("Moonglow Faerie");
+    expect(names).not.toContain("Altar of Peace");
+    expect(names).not.toContain("Akiro's Favor");
   });
 });

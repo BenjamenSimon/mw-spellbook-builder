@@ -53,7 +53,7 @@ describe("ErrataMarker", () => {
   });
 
   it("can say what it is, when there is room", () => {
-    render(<ErrataMarker card={findCard("Moonglow Faerie")} labelled={true} />);
+    render(<ErrataMarker card={findCard("Moonglow Amulet")} labelled={true} />);
 
     expect(screen.getByRole("img", { name: "Has errata" })).toHaveTextContent(
       "! Errata",
@@ -118,6 +118,6 @@ describe("errata marker on a grid tile", () => {
 describe("errataHint", () => {
   it("points to the card's details when the wording is there, and to the Supplement when it is not", () => {
     expect(errataHint(findCard("Tanglevine").id)).toContain("details");
-    expect(errataHint(findCard("Moonglow Faerie").id)).toContain("Supplement");
+    expect(errataHint(findCard("Fireball").id)).toContain("Supplement");
   });
 });
