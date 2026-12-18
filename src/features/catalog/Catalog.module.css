@@ -9,22 +9,6 @@
   font-size: var(--font-size-sm);
 }
 
-/* Switches between the sets the player owns and all sets. */
-.countToggle {
-  margin-inline-start: var(--space-sm);
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline dotted;
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
-
-.countToggle:hover {
-  text-decoration-style: solid;
-}
-
 /* Nothing left to show: the filters went too far. */
 .count[data-empty="true"] {
   color: var(--color-error);

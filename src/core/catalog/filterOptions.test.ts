@@ -58,4 +58,26 @@ describe("filterOptions expansions", () => {
       "Unknown set",
     ]);
   });
+
+  it("lists the products in the Collection's order, not alphabetically", () => {
+    const inOrder = [
+      "Core Set",
+      "Core Set (2015)",
+      "Forcemaster vs Warlord",
+      "Conquest of Kumanjaro",
+      "Druid vs Necromancer",
+      "Forged in Fire",
+      "Battlegrounds: Domination",
+      "Paladin vs Siren",
+      "Lost Grimoire",
+      "Promo",
+      "Academy Core Set",
+      "Academy Monk",
+    ];
+    const options = filterOptions(
+      [...inOrder].reverse().map((set) => makeCard({ sets: [set] })),
+    );
+
+    expect(options.expansions).toEqual(inOrder);
+  });
 });
