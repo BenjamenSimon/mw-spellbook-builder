@@ -113,7 +113,10 @@ export interface Mage {
   name: string;
   format: Format;
   budget: number;
-  /** Mana the mage gains each round, from its stats card. */
+  /**
+   * Mana the mage gains each round, from the rulebooks and the card list. The
+   * module's stats card image prints 10 for every mage.
+   */
   channeling: number;
   /** Names an "X Only" card can match, such as ['Priest', 'Priestess']. */
   onlyNames: string[];

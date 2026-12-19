@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { mageStatsImage } from "@/core/catalog/mageImage";
+import { mageStatsImage, mageStatsNote } from "@/core/catalog/mageImage";
 import type { Mage } from "@/core/rules/types";
 import { CardZoom } from "@/features/shared/card-zoom/CardZoom";
 import styles from "./MageStats.module.css";
@@ -22,6 +22,7 @@ interface MageStatsProps {
 export const MageStats = ({ mage, label, className }: MageStatsProps) => {
   const [open, setOpen] = useState(false);
   const image = mageStatsImage(mage);
+  const note = mageStatsNote(mage);
   const title = `${mage.name} stats`;
 
   if (image === null) {
@@ -54,6 +55,7 @@ export const MageStats = ({ mage, label, className }: MageStatsProps) => {
         title={title}
         image={image}
         alt={`${mage.name} stats card`}
+        caption={note ?? undefined}
         onClose={closeStats}
       />
     </>
