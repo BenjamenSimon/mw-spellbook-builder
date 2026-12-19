@@ -95,6 +95,34 @@ describe("MagePicker stats card", () => {
   });
 });
 
+describe("MagePicker stats card note", () => {
+  it("notes the Channeling the card image gets wrong", async () => {
+    renderPicker();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Beastmaster stats" }),
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Beastmaster stats" });
+
+    expect(
+      within(dialog).getByText(/prints Channeling 10/),
+    ).toBeInTheDocument();
+  });
+
+  it("has no note when the card image is right", async () => {
+    renderPicker();
+
+    await userEvent.click(screen.getByRole("button", { name: "Wizard stats" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Wizard stats" });
+
+    expect(
+      within(dialog).queryByText(/prints Channeling/),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("MagePicker switching to another mage", () => {
   beforeEach(() => {
     useSpellbookStore.getState().loadSpellbook({
