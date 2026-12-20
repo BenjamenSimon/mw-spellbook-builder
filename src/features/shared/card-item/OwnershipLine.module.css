@@ -1,0 +1,12 @@
+/* "5 owned (3 used)": quiet beside a card's details, red when the spellbook
+   takes more copies than the Collection has left. */
+.line {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.line[data-over="true"] {
+  color: var(--color-error);
+  font-weight: var(--font-weight-semibold);
+}

@@ -50,10 +50,19 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* The details line: the text gives way with an ellipsis before the owned count
+   does. */
 .details {
+  display: flex;
+  gap: var(--space-xs);
   overflow: hidden;
   color: var(--color-text-dim);
   font-size: var(--font-size-sm);
+}
+
+.detailsText {
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -63,18 +72,6 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
-}
-
-/* Owned vs used count shown when collection is configured. */
-.owned {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs, 0.75rem);
-  white-space: nowrap;
-}
-
-.owned[data-over-limit="true"] {
-  color: var(--color-error);
-  font-weight: var(--font-weight-semibold);
 }
 
 .expanded {

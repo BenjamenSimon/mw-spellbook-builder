@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ExternalLink } from "@/components/external-link/ExternalLink";
 import { schoolCharges } from "@/core/rules/cardCost";
+import { ownedBreakdown } from "@/core/rules/ownership";
 import type { Card } from "@/core/rules/types";
 import { plural } from "@/core/text/plural";
 import { spellbookMage } from "@/data/catalog";
@@ -15,6 +16,7 @@ import { GlossaryText } from "@/features/shared/glossary-text/GlossaryText";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
 import { errataHint } from "../ErrataMarker";
 import { StatusBadge } from "../StatusBadge";
+import { useOwnership } from "../useOwnership";
 import { ZoomableImage } from "../zoomable-image/ZoomableImage";
 import styles from "./CardRow.module.css";
 
@@ -184,6 +186,7 @@ const SupplementWording = ({ card }: { card: Card }) => (
  */
 export const CardDetails = ({ card }: { card: Card }) => {
   const spellbook = useSpellbookStore((state) => state.spellbook);
+  const ownership = useOwnership(card.id, spellbook.counts[card.id] ?? 0);
   const mage = spellbookMage(spellbook);
   const charges = mage ? schoolCharges(card, mage) : [];
   const totalPoints = charges.reduce((sum, c) => sum + c.points, 0);
@@ -231,6 +234,9 @@ export const CardDetails = ({ card }: { card: Card }) => {
           <Fact label="Appears in">
             <CardSets card={card} />
           </Fact>
+          {ownership ? (
+            <Fact label="Collection">{ownedBreakdown(ownership)}</Fact>
+          ) : null}
           {charges.length > 0 ? (
             <Fact label="SB Cost">
               <span className={styles.costBreakdown}>
