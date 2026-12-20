@@ -1,4 +1,7 @@
-import type { SavedSpellbook } from "@/core/persistence/savedSpellbooks";
+import {
+  type SavedSpellbook,
+  savedSpellbookKey,
+} from "@/core/persistence/savedSpellbooks";
 import { summarizeSpellbook } from "@/core/rules/validateSpellbook";
 import { plural } from "@/core/text/plural";
 import { cardsById, spellbookMage } from "@/data/catalog";
@@ -15,13 +18,6 @@ interface SavedSpellbookRowProps {
   onLoad: (savedSpellbook: SavedSpellbook) => void;
   onDelete?: (name: string) => void;
 }
-
-/**
- * Stable key identifying a saved spellbook in the collection deduction store:
- * "mageId::name".
- */
-export const savedSpellbookKey = (saved: SavedSpellbook): string =>
-  `${saved.spellbook.mageId ?? "unknown"}::${saved.name}`;
 
 /**
  * One saved spellbook: load it, delete it, or toggle it as "deducted" from
@@ -54,7 +50,7 @@ export const SavedSpellbookRow = ({
       </button>
       {collectionActive ? (
         <DeductSwitch
-          spellbookKey={savedSpellbookKey(savedSpellbook)}
+          spellbookKey={savedSpellbookKey(spellbook.mageId, name)}
           counts={spellbook.counts}
           name={name}
         />
