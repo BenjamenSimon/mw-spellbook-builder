@@ -7,6 +7,7 @@ import {
   useCollectionStore,
 } from "@/store/useCollectionStore";
 import { CardStepper } from "../CardStepper";
+import { ClarificationMarker } from "../ClarificationMarker";
 import type { CardEntryProps } from "../cardEntryProps";
 import { ErrataMarker } from "../ErrataMarker";
 import { StatusBadge } from "../StatusBadge";
@@ -57,6 +58,7 @@ export const CardRow = memo(
                 {card.name}
               </span>
               <ErrataMarker card={card} />
+              <ClarificationMarker card={card} />
             </span>
             <span className={styles.details}>
               {details}

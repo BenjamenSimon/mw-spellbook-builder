@@ -1,6 +1,8 @@
 /**
- * Builds src/data/errata.json: which cards have errata and what Arcane Wonders'
- * official Rules and Codex Supplement says about each (issues #7, #14).
+ * Builds src/data/errata.json and src/data/clarifications.json: which cards
+ * have errata and what Arcane Wonders' official Rules and Codex Supplement
+ * says about each (issues #7, #14), and the rest of its notes on cards, the
+ * clarifications (issue #25).
  *
  * Usage:
  *   node scripts/buildErrata.mjs [path-to-pdf] [--list] [--shape]
@@ -13,8 +15,10 @@
  *
  * The section "SPELLS: Clarifications and Errata" has one entry per card: its
  * name (with its product in brackets when it needs one), then the notes. We
- * keep the entries of the cards with errata, each with the page it starts on.
- * The page numbers are the PDF's own page numbers.
+ * keep every entry, each with the page it starts on, and split them by the
+ * highlight below: errata go to errata.json, the rest to clarifications.json,
+ * except the entries in DISCARDED. The page numbers are the PDF's own page
+ * numbers.
  *
  * The Supplement marks errata with a yellow highlight, which the text layer
  * does not carry. HIGHLIGHTED below lists the cards whose entries carry it, and
@@ -22,7 +26,7 @@
  * spreadsheet's flags in collectionData.json are only a cross-check. The report
  * lists the highlighted cards the Supplement has no entry for, where the
  * spreadsheet disagrees, and the entries that read like errata but are not
- * highlighted.
+ * highlighted (those are clarifications).
  *
  * --list   also lists every entry found, to check the headings.
  * --shape  also shows how each kept entry was split into paragraphs.
@@ -41,11 +45,14 @@ const SOURCE = {
 const DEFAULT_PDF = "raw-input/Mage_Wars_Rules_Supplement.pdf";
 const SECTION_HEADING = "SPELLS: Clarifications and Errata";
 const OUTPUT = "src/data/errata.json";
+const CLARIFICATIONS_OUTPUT = "src/data/clarifications.json";
 
 /** Words the PDF's text layer runs together where the type changes. */
 const RUN_TOGETHER = [
   ["Restrainedand", "Restrained and"],
   ["Soldiersubtype", "Soldier subtype"],
+  ["Enchanter'sWardstones", "Enchanter's Wardstones"],
+  ["Forcemaster'sForcefield", "Forcemaster's Forcefield"],
 ];
 
 /** A line shorter than this share of the longest line ends its paragraph. */
@@ -90,6 +97,34 @@ const HIGHLIGHTED = [
   "Temple of Light",
   "Wizard's Tower",
 ];
+
+/**
+ * Entries of a highlighted card that carry no highlight themselves. Rouse the
+ * Beast has a second entry on page 42; only the one on page 40 is highlighted,
+ * so the second is a clarification.
+ */
+const UNHIGHLIGHTED_ENTRIES = [{ name: "Rouse the Beast", page: 42 }];
+
+/**
+ * Entries left out because they describe a different effect from the card's
+ * own text (issue #25). Found by scoring each entry's words against the card's,
+ * then checked by eye; the likely cause is an entry for an older printing.
+ */
+const DISCARDED = [
+  {
+    name: "Altar of Peace",
+    reason:
+      "the entry is about a mana cost paid for attacks; the card gives a defensive bonus once a round",
+  },
+];
+
+const isErrata = (entry) =>
+  HIGHLIGHTED.includes(entry.name) &&
+  !UNHIGHLIGHTED_ENTRIES.some(
+    ({ name, page }) => name === entry.name && page === entry.page,
+  );
+const isDiscarded = (entry) =>
+  DISCARDED.some(({ name }) => name === entry.name);
 
 const args = process.argv.slice(2);
 const listAll = args.includes("--list");
@@ -186,11 +221,18 @@ const paragraphsOf = (lines) => {
   return paragraphs.map(tidy);
 };
 
+for (const { name } of DISCARDED) {
+  if (!entries.some((entry) => entry.name === name)) {
+    throw new Error(`${name} is discarded, but the Supplement has no entry`);
+  }
+}
+
 const notes = {};
 const without = [];
+const errataEntries = entries.filter(isErrata);
 
 for (const card of [...flagged].sort((a, b) => a.name.localeCompare(b.name))) {
-  const found = entries.filter((entry) => entry.name === card.name);
+  const found = errataEntries.filter((entry) => entry.name === card.name);
 
   if (found.length === 0) {
     without.push(card.name);
@@ -213,15 +255,39 @@ for (const card of [...flagged].sort((a, b) => a.name.localeCompare(b.name))) {
   }
 }
 
-// One card per line, so a change to the wording shows up in a diff.
-const rows = Object.entries(notes).map(
-  ([id, list]) => `    ${JSON.stringify(id)}: ${JSON.stringify(list)}`,
+// The other entries are clarifications, unless discarded. A name shared by two
+// cards, such as an Arena and an Academy printing, gives both the same notes.
+const clarified = entries.filter(
+  (entry) => !isErrata(entry) && !isDiscarded(entry),
 );
+const clarifiedNames = new Set(clarified.map((entry) => entry.name));
+const clarifications = {};
 
-writeFileSync(
-  OUTPUT,
-  `{\n  "source": ${JSON.stringify(SOURCE)},\n  "notes": {\n${rows.join(",\n")}\n  }\n}\n`,
-);
+for (const card of cards
+  .filter((candidate) => clarifiedNames.has(candidate.name))
+  .sort((a, b) => a.name.localeCompare(b.name))) {
+  clarifications[card.id.toLowerCase()] = clarified
+    .filter((entry) => entry.name === card.name)
+    .map((entry) => ({
+      page: entry.page,
+      paragraphs: paragraphsOf(entry.lines),
+    }));
+}
+
+// One card per line, so a change to the wording shows up in a diff.
+const writeNotes = (path, wording) => {
+  const rows = Object.entries(wording).map(
+    ([id, list]) => `    ${JSON.stringify(id)}: ${JSON.stringify(list)}`,
+  );
+
+  writeFileSync(
+    path,
+    `{\n  "source": ${JSON.stringify(SOURCE)},\n  "notes": {\n${rows.join(",\n")}\n  }\n}\n`,
+  );
+};
+
+writeNotes(OUTPUT, notes);
+writeNotes(CLARIFICATIONS_OUTPUT, clarifications);
 
 const flaggedNames = new Set(flagged.map((card) => card.name));
 const sheetNames = new Set(
@@ -266,4 +332,10 @@ console.log(
 console.log(
   `Entries that read like errata but are not highlighted: ${lookalikes.join("; ") || "none"}`,
 );
-console.log(`Wrote ${OUTPUT}`);
+console.log(
+  `Clarifications: ${clarified.length} entries on ${Object.keys(clarifications).length} cards`,
+);
+console.log(
+  `Discarded as a different effect: ${DISCARDED.map(({ name, reason }) => `${name} (${reason})`).join("; ") || "none"}`,
+);
+console.log(`Wrote ${OUTPUT} and ${CLARIFICATIONS_OUTPUT}`);

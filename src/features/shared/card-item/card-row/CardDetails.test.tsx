@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { cards } from "@/data/catalog";
+import { clarificationSource } from "@/data/clarifications";
 import { hasErrata } from "@/data/collectionData";
 import { errataSource } from "@/data/errata";
 import { resetSpellbookStore, wizard } from "@/features/shared/testSpellbooks";
@@ -119,6 +120,63 @@ describe("CardDetails errata wording", () => {
 
     expect(
       screen.queryByRole("region", { name: "Errata wording" }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+const AKIROS_FAVOR_PAGE = 25;
+
+describe("CardDetails clarifications", () => {
+  it("shows what the Supplement clarifies about a card, and its page", () => {
+    render(<CardDetails card={findCard("Akiro's Favor")} />);
+
+    const region = screen.getByRole("region", { name: "Clarifications" });
+
+    expect(region).toHaveTextContent("target line");
+    expect(
+      within(region).getByRole("link", { name: /page 25/ }),
+    ).toHaveAttribute(
+      "href",
+      `${clarificationSource.url}#page=${AKIROS_FAVOR_PAGE}`,
+    );
+  });
+
+  it("keeps the later paragraphs of a long entry behind a toggle", () => {
+    render(<CardDetails card={findCard("Forcefield")} />);
+
+    expect(screen.getByText(/more paragraphs/)).toBeInTheDocument();
+  });
+
+  it("has no toggle for a short entry", () => {
+    render(<CardDetails card={findCard("Agony")} />);
+
+    expect(
+      screen.getByRole("region", { name: "Clarifications" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/more paragraph/)).not.toBeInTheDocument();
+  });
+
+  it("shows errata and clarifications side by side for a card with both", () => {
+    render(<CardDetails card={findCard("Rouse the Beast")} />);
+
+    expect(
+      screen.getByRole("region", { name: "Errata wording" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Clarifications" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no clarifications for a card the Supplement has no entry for, or for the Altar of Peace", () => {
+    render(
+      <>
+        <CardDetails card={findCard("Fireball")} />
+        <CardDetails card={findCard("Altar of Peace")} />
+      </>,
+    );
+
+    expect(
+      screen.queryByRole("region", { name: "Clarifications" }),
     ).not.toBeInTheDocument();
   });
 });
