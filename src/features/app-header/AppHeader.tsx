@@ -2,8 +2,11 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { REFERENCE_PATH, referenceState } from "@/core/routing/referencePath";
 import { CollectionSettings } from "@/features/collection/CollectionSettings";
+import { SpellbooksDialogs } from "@/features/spellbooks/SpellbooksDialogs";
+import { useSpellbooksDialog } from "@/features/spellbooks/useSpellbooksDialog";
 import styles from "./AppHeader.module.css";
 import { BookIcon } from "./BookIcon";
+import { SpellbooksIcon } from "./SpellbooksIcon";
 
 const BRAND = "Mage Wars";
 const PRODUCT = "Spellbook Builder";
@@ -37,11 +40,13 @@ const CollectionIcon = () => (
 
 /**
  * The app name, which goes home to the mage picker; the Quick reference button;
- * and the Collection settings button for configuring owned products.
+ * the Collection settings button for configuring owned products; and the
+ * Spellbooks button, to load or delete any mage's spellbooks.
  */
 export const AppHeader = ({ showReference = true }: AppHeaderProps) => {
   const location = useLocation();
   const [collectionOpen, setCollectionOpen] = useState(false);
+  const spellbooks = useSpellbooksDialog();
 
   return (
     <>
@@ -64,6 +69,16 @@ export const AppHeader = ({ showReference = true }: AppHeaderProps) => {
             <CollectionIcon />
             <span className={styles.referenceLabel}>Collection</span>
           </button>
+          <button
+            type="button"
+            className={styles.reference}
+            aria-label="Spellbooks"
+            title="Spellbooks"
+            onClick={spellbooks.open}
+          >
+            <SpellbooksIcon />
+            <span className={styles.referenceLabel}>Spellbooks</span>
+          </button>
           {showReference ? (
             <Link
               className={styles.reference}
@@ -80,6 +95,7 @@ export const AppHeader = ({ showReference = true }: AppHeaderProps) => {
         open={collectionOpen}
         onClose={() => setCollectionOpen(false)}
       />
+      <SpellbooksDialogs spellbooks={spellbooks} />
     </>
   );
 };
