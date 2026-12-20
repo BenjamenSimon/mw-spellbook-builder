@@ -1,0 +1,27 @@
+.hint {
+  margin-bottom: var(--space-sm);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--border-divider);
+}
+
+.empty {
+  color: var(--color-text-dim);
+}
+
+.section + .section {
+  margin-top: var(--space-md);
+}
+
+.heading {
+  margin-bottom: var(--space-2xs);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+  font-weight: inherit;
+  text-transform: uppercase;
+}

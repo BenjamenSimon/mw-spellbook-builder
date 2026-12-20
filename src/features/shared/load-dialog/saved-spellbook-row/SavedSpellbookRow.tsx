@@ -7,6 +7,7 @@ import {
   useCollectionStore,
 } from "@/store/useCollectionStore";
 import { TrashIcon } from "../../TrashIcon";
+import { DeductSwitch } from "../deduct-switch/DeductSwitch";
 import styles from "./SavedSpellbookRow.module.css";
 
 interface SavedSpellbookRowProps {
@@ -40,10 +41,6 @@ export const SavedSpellbookRow = ({
 
   const productCopies = useCollectionStore((s) => s.productCopies);
   const collectionActive = isCollectionActive(productCopies);
-  const toggleDeduct = useCollectionStore((s) => s.toggleDeduct);
-  const isDeducted = useCollectionStore((s) => s.isDeducted);
-  const key = savedSpellbookKey(savedSpellbook);
-  const deducted = isDeducted(key);
 
   return (
     <li className={styles.row}>
@@ -56,19 +53,11 @@ export const SavedSpellbookRow = ({
         <span className={styles.points}>{plural(points, "pt", "pts")}</span>
       </button>
       {collectionActive ? (
-        <button
-          type="button"
-          className={styles.deduct}
-          aria-pressed={deducted}
-          title={
-            deducted
-              ? "Stop deducting this spellbook from your collection"
-              : "Deduct this spellbook's cards from your available collection"
-          }
-          onClick={() => toggleDeduct(key, spellbook.counts)}
-        >
-          {deducted ? "−" : "○"}
-        </button>
+        <DeductSwitch
+          spellbookKey={savedSpellbookKey(savedSpellbook)}
+          counts={spellbook.counts}
+          name={name}
+        />
       ) : null}
       {onDelete ? (
         <button
