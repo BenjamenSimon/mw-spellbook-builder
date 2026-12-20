@@ -61,7 +61,11 @@ export const CardRow = memo(
                 {details}
                 <StatusBadge status={card.status} />
               </span>
-              {ownership ? <OwnershipLine ownership={ownership} /> : null}
+              {ownership ? (
+                <span className={styles.ownership}>
+                  <OwnershipLine ownership={ownership} />
+                </span>
+              ) : null}
             </span>
             {problem === null ? null : (
               <span className={styles.problem}>{problem}</span>
