@@ -91,3 +91,9 @@
   font-size: var(--font-size-sm);
   text-align: center;
 }
+
+/* "5 owned (3 used)" under the stepper. */
+.ownership {
+  font-size: var(--font-size-sm);
+  text-align: center;
+}

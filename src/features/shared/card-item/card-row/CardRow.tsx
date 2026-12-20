@@ -1,23 +1,22 @@
 import { memo, useState } from "react";
 import { schoolSummary } from "@/core/catalog/schoolSummary";
+import { copiesOver, exceedsOwned } from "@/core/rules/ownership";
 import { plural } from "@/core/text/plural";
-import {
-  isCollectionActive,
-  ownedCopies,
-  useCollectionStore,
-} from "@/store/useCollectionStore";
 import { CardStepper } from "../CardStepper";
 import { ClarificationMarker } from "../ClarificationMarker";
 import type { CardEntryProps } from "../cardEntryProps";
 import { ErrataMarker } from "../ErrataMarker";
+import { OwnershipLine } from "../OwnershipLine";
 import { StatusBadge } from "../StatusBadge";
+import { useOwnership } from "../useOwnership";
 import { CardDetails } from "./CardDetails";
 import styles from "./CardRow.module.css";
 
 /**
  * A card with its points and a stepper. Tapping it opens the card image and
- * text. When the collection is configured, shows a used/owned count and flags
- * when spellbook copies exceed what the player owns.
+ * text. When the collection is configured, its details line says how many
+ * copies are owned and used, and the row flags when spellbook copies exceed
+ * what the player owns.
  */
 export const CardRow = memo(
   ({
@@ -30,13 +29,10 @@ export const CardRow = memo(
     onRemove,
   }: CardEntryProps) => {
     const [expanded, setExpanded] = useState(false);
-    const productCopies = useCollectionStore((s) => s.productCopies);
-    const deductedFlat = useCollectionStore((s) => s.deductedFlat);
-    const collectionActive = isCollectionActive(productCopies);
-    const owned = collectionActive
-      ? ownedCopies(card.id, productCopies, deductedFlat)
-      : null;
-    const overLimit = owned !== null && count > owned;
+    const ownership = useOwnership(card.id, count);
+    const over =
+      ownership !== null && exceedsOwned(ownership) ? copiesOver(ownership) : 0;
+    const overLimit = over > 0;
 
     const details = [schoolSummary(card), ...card.subtypes].join(" · ");
 
@@ -61,32 +57,20 @@ export const CardRow = memo(
               <ClarificationMarker card={card} />
             </span>
             <span className={styles.details}>
-              {details}
-              <StatusBadge status={card.status} />
+              <span className={styles.detailsText}>
+                {details}
+                <StatusBadge status={card.status} />
+              </span>
+              {ownership ? <OwnershipLine ownership={ownership} /> : null}
             </span>
             {problem === null ? null : (
               <span className={styles.problem}>{problem}</span>
             )}
             {overLimit ? (
-              <span className={styles.problem}>
-                Exceeds owned ({count}/{owned})
-              </span>
+              <span className={styles.problem}>Exceeds owned by {over}</span>
             ) : null}
           </button>
           <span className={styles.points}>{plural(points, "pt", "pts")}</span>
-          {collectionActive ? (
-            <span
-              className={styles.owned}
-              data-over-limit={overLimit}
-              title={
-                owned === null
-                  ? "How many copies you own is not known for this card"
-                  : `${owned} copies owned`
-              }
-            >
-              {count}/{owned === null ? "?" : owned}
-            </span>
-          ) : null}
           <CardStepper
             card={card}
             count={count}

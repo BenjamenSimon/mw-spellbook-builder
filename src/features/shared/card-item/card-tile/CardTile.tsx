@@ -5,7 +5,9 @@ import { CardStepper } from "../CardStepper";
 import { ClarificationMarker } from "../ClarificationMarker";
 import type { CardEntryProps } from "../cardEntryProps";
 import { ErrataMarker } from "../ErrataMarker";
+import { OwnershipLine } from "../OwnershipLine";
 import { StatusBadge } from "../StatusBadge";
+import { useOwnership } from "../useOwnership";
 import styles from "./CardTile.module.css";
 
 /**
@@ -24,6 +26,7 @@ export const CardTile = memo(
     onRemove,
   }: CardEntryProps) => {
     const [detailOpen, setDetailOpen] = useState(false);
+    const ownership = useOwnership(card.id, count);
 
     return (
       <li
@@ -60,6 +63,11 @@ export const CardTile = memo(
           onAdd={onAdd}
           onRemove={onRemove}
         />
+        {ownership ? (
+          <span className={styles.ownership}>
+            <OwnershipLine ownership={ownership} />
+          </span>
+        ) : null}
         <ErrataMarker card={card} labelled={true} />
         <ClarificationMarker card={card} labelled={true} />
         <StatusBadge status={card.status} />
