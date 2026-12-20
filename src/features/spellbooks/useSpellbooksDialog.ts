@@ -4,13 +4,13 @@ import { hasUnsavedDraft } from "@/core/persistence/drafts";
 import {
   deleteSavedSpellbook,
   type SavedSpellbook,
+  savedSpellbookKey,
   savedSpellbooks,
 } from "@/core/persistence/savedSpellbooks";
 import { builderPath } from "@/core/routing/builderPath";
 import type { Mage, Spellbook } from "@/core/rules/types";
 import { mages } from "@/data/catalog";
 import { officialSpellbook } from "@/data/officialSpellbooks";
-import { savedSpellbookKey } from "@/features/shared/load-dialog/saved-spellbook-row/SavedSpellbookRow";
 import { useCollectionStore } from "@/store/useCollectionStore";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
 
@@ -52,10 +52,7 @@ const readSpellbooks = (): MageSpellbooks[] =>
  * not counted for good once there is no switch left to turn it off.
  */
 const stopDeducting = (mage: Mage, name: string) => {
-  const key = savedSpellbookKey({
-    name,
-    spellbook: { mageId: mage.id, counts: {} },
-  });
+  const key = savedSpellbookKey(mage.id, name);
   const { deducted, toggleDeduct } = useCollectionStore.getState();
   const counts = deducted[key];
 

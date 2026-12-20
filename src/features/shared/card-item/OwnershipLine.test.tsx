@@ -168,3 +168,55 @@ describe("owned split in the opened card", () => {
     expect(screen.queryByText("Collection")).not.toBeInTheDocument();
   });
 });
+
+describe("owned line for the open spellbook", () => {
+  const openKey = "wizard::Tourney";
+  const otherKey = "wizard::Other";
+
+  beforeEach(() => {
+    resetSpellbookStore();
+    useSpellbookStore
+      .getState()
+      .loadSpellbook(
+        { mageId: wizard.id, counts: { [dispelId]: HERE } },
+        "Tourney",
+      );
+  });
+
+  it("does not count it twice when it is switched on to deduct", () => {
+    useCollectionStore.setState({
+      productCopies: copies,
+      deducted: { [openKey]: { [dispelId]: HERE } },
+      deductedFlat: { [dispelId]: HERE },
+    });
+    render(
+      <ul>
+        <CardRow {...entryFor("Dispel", HERE)} />
+      </ul>,
+    );
+
+    expect(
+      screen.getByText(`${dispelOwned} owned (${HERE} used)`),
+    ).toBeInTheDocument();
+  });
+
+  it("still counts the other spellbooks that are switched on", () => {
+    useCollectionStore.setState({
+      productCopies: copies,
+      deducted: {
+        [openKey]: { [dispelId]: HERE },
+        [otherKey]: { [dispelId]: ELSEWHERE },
+      },
+      deductedFlat: { [dispelId]: HERE + ELSEWHERE },
+    });
+    render(
+      <ul>
+        <CardRow {...entryFor("Dispel", HERE)} />
+      </ul>,
+    );
+
+    expect(
+      screen.getByText(`${dispelOwned} owned (${HERE + ELSEWHERE} used)`),
+    ).toBeInTheDocument();
+  });
+});

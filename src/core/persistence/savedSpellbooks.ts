@@ -13,6 +13,15 @@ export interface SavedSpellbook {
 }
 
 /**
+ * Stable key identifying a saved spellbook in the Collection's deductions:
+ * "mageId::name".
+ */
+export const savedSpellbookKey = (
+  mageId: string | null,
+  name: string,
+): string => `${mageId ?? "unknown"}::${name}`;
+
+/**
  * The mage's saved spellbooks as name to encodeSpellbook string; empty when
  * there are none or they cannot be read. A Map rather than the stored object,
  * because names are typed by the player: on a plain object "constructor" would
