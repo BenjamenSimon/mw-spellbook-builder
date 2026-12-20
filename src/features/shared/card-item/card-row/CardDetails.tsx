@@ -4,7 +4,12 @@ import { schoolCharges } from "@/core/rules/cardCost";
 import type { Card } from "@/core/rules/types";
 import { plural } from "@/core/text/plural";
 import { spellbookMage } from "@/data/catalog";
+import {
+  clarificationNotesFor,
+  clarificationSource,
+} from "@/data/clarifications";
 import { hasErrata } from "@/data/collectionData";
+import type { ErrataNote, SupplementSource } from "@/data/errata";
 import { errataNotesFor, errataSource } from "@/data/errata";
 import { GlossaryText } from "@/features/shared/glossary-text/GlossaryText";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
@@ -68,66 +73,114 @@ const MULTIPLIER_LABEL: Record<number, string> = {
 const PARAGRAPHS_SHOWN = 2;
 
 /**
- * What the official Rules and Codex Supplement says about a card with errata,
- * with the page it is on. A long entry shows its first paragraphs and keeps the
- * rest behind a toggle.
+ * One entry of the Supplement: its first paragraphs, the rest behind a toggle,
+ * and a link to the PDF at the page it is on.
  */
-const ErrataNotes = ({ card }: { card: Card }) => {
-  const notes = errataNotesFor(card.id);
+const SupplementNote = ({
+  note,
+  source,
+}: {
+  note: ErrataNote;
+  source: SupplementSource;
+}) => {
+  const shown = note.paragraphs.slice(0, PARAGRAPHS_SHOWN);
+  const rest = note.paragraphs.slice(PARAGRAPHS_SHOWN);
 
+  return (
+    <div className={styles.note}>
+      {shown.map((paragraph) => (
+        <p key={paragraph} className={styles.noteText}>
+          <GlossaryText text={paragraph} />
+        </p>
+      ))}
+      {rest.length > 0 ? (
+        <details className={styles.notesMore}>
+          <summary>
+            Show {plural(rest.length, "more paragraph", "more paragraphs")}
+          </summary>
+          {rest.map((paragraph) => (
+            <p key={paragraph} className={styles.noteText}>
+              <GlossaryText text={paragraph} />
+            </p>
+          ))}
+        </details>
+      ) : null}
+      <p className={styles.notesSource}>
+        <ExternalLink href={`${source.url}#page=${note.page}`}>
+          {source.title}, {source.date}, page {note.page}
+        </ExternalLink>
+      </p>
+    </div>
+  );
+};
+
+interface SupplementNotesProps {
+  notes: ErrataNote[];
+  source: SupplementSource;
+  /** Names the region for assistive technology. */
+  label: string;
+  heading: string;
+  kind: "errata" | "clarification";
+}
+
+/**
+ * What the official Rules and Codex Supplement says about a card, with the page
+ * each entry is on. Errata sit beside a gold rule and clarifications beside a
+ * teal one. A card with no notes of the kind shows nothing.
+ */
+const SupplementNotes = ({
+  notes,
+  source,
+  label,
+  heading,
+  kind,
+}: SupplementNotesProps) => {
   if (notes.length === 0) {
     return null;
   }
 
   return (
-    <section className={styles.errataNotes} aria-label="Errata wording">
-      <p className={styles.errataHeading} aria-hidden={true}>
-        Errata and notes
+    <section className={styles.notes} data-kind={kind} aria-label={label}>
+      <p className={styles.notesHeading} aria-hidden={true}>
+        {heading}
       </p>
-      {notes.map((note) => {
-        const shown = note.paragraphs.slice(0, PARAGRAPHS_SHOWN);
-        const rest = note.paragraphs.slice(PARAGRAPHS_SHOWN);
-
-        return (
-          <div
-            key={`${note.page}-${note.paragraphs[0]}`}
-            className={styles.errataNote}
-          >
-            {shown.map((paragraph) => (
-              <p key={paragraph} className={styles.errataText}>
-                <GlossaryText text={paragraph} />
-              </p>
-            ))}
-            {rest.length > 0 ? (
-              <details className={styles.errataMore}>
-                <summary>
-                  Show{" "}
-                  {plural(rest.length, "more paragraph", "more paragraphs")}
-                </summary>
-                {rest.map((paragraph) => (
-                  <p key={paragraph} className={styles.errataText}>
-                    <GlossaryText text={paragraph} />
-                  </p>
-                ))}
-              </details>
-            ) : null}
-            <p className={styles.errataSource}>
-              <ExternalLink href={`${errataSource.url}#page=${note.page}`}>
-                {errataSource.title}, {errataSource.date}, page {note.page}
-              </ExternalLink>
-            </p>
-          </div>
-        );
-      })}
+      {notes.map((note) => (
+        <SupplementNote
+          key={`${note.page}-${note.paragraphs[0]}`}
+          note={note}
+          source={source}
+        />
+      ))}
     </section>
   );
 };
+
+/** The Supplement's wording about a card: its errata first, then its clarifications. */
+const SupplementWording = ({ card }: { card: Card }) => (
+  <>
+    <SupplementNotes
+      notes={errataNotesFor(card.id)}
+      source={errataSource}
+      label="Errata wording"
+      heading="Errata and notes"
+      kind="errata"
+    />
+    <SupplementNotes
+      notes={clarificationNotesFor(card.id)}
+      source={clarificationSource}
+      label="Clarifications"
+      heading="Clarifications"
+      kind="clarification"
+    />
+  </>
+);
 
 /**
  * The opened part of a card row or grid modal: the full card image and its game
  * text, with tappable terms. When a mage is selected, also shows the spellbook
  * cost breakdown. Cards with errata show a badge and, where the Supplement has
- * an entry for them, its wording.
+ * an entry for them, its wording; the Supplement's clarifications have a
+ * section of their own.
  */
 export const CardDetails = ({ card }: { card: Card }) => {
   const spellbook = useSpellbookStore((state) => state.spellbook);
@@ -209,7 +262,7 @@ export const CardDetails = ({ card }: { card: Card }) => {
             <GlossaryText text={text} />
           </p>
         ))}
-        <ErrataNotes card={card} />
+        <SupplementWording card={card} />
       </div>
     </div>
   );

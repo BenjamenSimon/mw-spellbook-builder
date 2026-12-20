@@ -2,6 +2,7 @@ import { memo, useState } from "react";
 import { plural } from "@/core/text/plural";
 import { CardDetailModal } from "../CardDetailModal";
 import { CardStepper } from "../CardStepper";
+import { ClarificationMarker } from "../ClarificationMarker";
 import type { CardEntryProps } from "../cardEntryProps";
 import { ErrataMarker } from "../ErrataMarker";
 import { StatusBadge } from "../StatusBadge";
@@ -60,6 +61,7 @@ export const CardTile = memo(
           onRemove={onRemove}
         />
         <ErrataMarker card={card} labelled={true} />
+        <ClarificationMarker card={card} labelled={true} />
         <StatusBadge status={card.status} />
         {problem === null ? null : (
           <span className={styles.problem}>{problem}</span>

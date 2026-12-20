@@ -4,7 +4,7 @@ import { errataNotesFor, errataSource } from "./errata";
 
 const FLAGGED_CARDS = 26;
 const TANGLEVINE_PAGE = 44;
-const ROUSE_THE_BEAST_ENTRIES = 2;
+const ROUSE_THE_BEAST_ERRATA_PAGE = 40;
 
 const flagged = cards.filter((card) =>
   errataCardIds.has(card.id.toLowerCase()),
@@ -51,8 +51,10 @@ describe("errata wording", () => {
     expect(note?.paragraphs.join(" ")).toContain("Unmovable");
   });
 
-  it("keeps both of Rouse the Beast's entries", () => {
-    expect(notesOf("Rouse the Beast")).toHaveLength(ROUSE_THE_BEAST_ENTRIES);
+  it("keeps only Rouse the Beast's highlighted entry, on page 40", () => {
+    expect(notesOf("Rouse the Beast").map((note) => note.page)).toEqual([
+      ROUSE_THE_BEAST_ERRATA_PAGE,
+    ]);
   });
 
   it("has no stray glyphs or run-together words", () => {

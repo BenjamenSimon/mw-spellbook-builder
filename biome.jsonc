@@ -7,7 +7,8 @@
       "!scripts/*.mjs",
       "!src/data/collectionData.json",
       "!src/data/provenance.json",
-      "!src/data/errata.json"
+      "!src/data/errata.json",
+      "!src/data/clarifications.json"
     ]
   }
 }

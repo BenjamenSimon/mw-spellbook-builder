@@ -38,7 +38,7 @@
   outline-offset: calc(-1 * var(--focus-ring-offset));
 }
 
-/* The name, with its errata marker beside it. */
+/* The name, with its errata and clarification markers beside it. */
 .heading {
   display: flex;
   align-items: center;
@@ -151,42 +151,48 @@
   border-radius: 3px;
 }
 
-/* What the Supplement says about a card with errata. */
-.errataNotes {
+/* What the Supplement says about a card: errata beside a gold rule,
+   clarifications beside a teal one. */
+.notes {
+  --notes-colour: var(--color-gold, goldenrod);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
   padding-inline-start: var(--space-sm);
-  border-inline-start: var(--border-width-thick) solid
-    var(--color-gold, goldenrod);
+  border-inline-start: var(--border-width-thick) solid var(--notes-colour);
 }
 
-.errataHeading {
+.notes[data-kind="clarification"] {
+  --notes-colour: var(--color-teal);
+}
+
+.notesHeading {
   color: var(--color-text-dim);
   font-size: var(--font-size-xs, 0.75rem);
   font-weight: var(--font-weight-semibold);
 }
 
-.errataNote {
+.note {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
 }
 
-.errataText {
+.noteText {
   color: var(--color-text-body);
 }
 
-.errataMore > summary {
+.notesMore > summary {
   color: var(--color-text-dim);
   cursor: pointer;
 }
 
-.errataMore > .errataText {
+.notesMore > .noteText {
   margin-top: var(--space-xs);
 }
 
-.errataSource {
+.notesSource {
   color: var(--color-text-dim);
   font-size: var(--font-size-xs, 0.75rem);
 }
