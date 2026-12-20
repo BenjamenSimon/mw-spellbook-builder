@@ -67,6 +67,13 @@
   text-overflow: ellipsis;
 }
 
+/* The owned line keeps to one line beside the details; under a grid tile it
+   may wrap. */
+.ownership {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .points {
   color: var(--color-gold);
   font-size: var(--font-size-sm);
