@@ -183,7 +183,7 @@ describe("owned line for the open spellbook", () => {
       );
   });
 
-  it("does not count it twice when it is switched on to deduct", () => {
+  it("counts it again when it is switched on to deduct", () => {
     useCollectionStore.setState({
       productCopies: copies,
       deducted: { [openKey]: { [dispelId]: HERE } },
@@ -195,12 +195,13 @@ describe("owned line for the open spellbook", () => {
       </ul>,
     );
 
+    // This spellbook (HERE) plus its own saved copy that deducts (HERE).
     expect(
-      screen.getByText(`${dispelOwned} owned (${HERE} used)`),
+      screen.getByText(`${dispelOwned} owned (${HERE + HERE} used)`),
     ).toBeInTheDocument();
   });
 
-  it("still counts the other spellbooks that are switched on", () => {
+  it("adds the other spellbooks that are switched on", () => {
     useCollectionStore.setState({
       productCopies: copies,
       deducted: {
@@ -215,8 +216,11 @@ describe("owned line for the open spellbook", () => {
       </ul>,
     );
 
+    // This spellbook, its own saved copy, and the other spellbook.
+    const used = HERE + HERE + ELSEWHERE;
+
     expect(
-      screen.getByText(`${dispelOwned} owned (${HERE + ELSEWHERE} used)`),
+      screen.getByText(`${dispelOwned} owned (${used} used)`),
     ).toBeInTheDocument();
   });
 });

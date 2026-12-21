@@ -1,5 +1,9 @@
 import { savedSpellbookKey } from "@/core/persistence/savedSpellbooks";
-import type { Ownership } from "@/core/rules/ownership";
+import {
+  copiesElsewhere,
+  OPEN_SPELLBOOK_COUNTS_ONCE,
+  type Ownership,
+} from "@/core/rules/ownership";
 import {
   isCollectionActive,
   ownedCopies,
@@ -9,10 +13,9 @@ import { useSpellbookStore } from "@/store/useSpellbookStore";
 
 /**
  * What the Collection says about the card, against the copies in the spellbook
- * being built and in the other spellbooks set to deduct. The open spellbook does
- * not count twice: when it is a saved spellbook that is itself set to deduct,
- * its own deduction is left out of "elsewhere". Null while no Collection is set
- * up.
+ * being built and in the spellbooks set to deduct. The open spellbook counts
+ * again when it is itself set to deduct; see OPEN_SPELLBOOK_COUNTS_ONCE. Null
+ * while no Collection is set up.
  */
 export const useOwnership = (
   cardId: string,
@@ -37,6 +40,10 @@ export const useOwnership = (
   return {
     owned: ownedCopies(cardId, productCopies),
     here,
-    elsewhere: Math.max(0, (deductedFlat[cardId] ?? 0) - openCopies),
+    elsewhere: copiesElsewhere(
+      deductedFlat[cardId] ?? 0,
+      openCopies,
+      OPEN_SPELLBOOK_COUNTS_ONCE,
+    ),
   };
 };
