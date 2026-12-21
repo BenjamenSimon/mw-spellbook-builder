@@ -1,5 +1,6 @@
 import type { Ownership } from "./ownership";
 import {
+  copiesElsewhere,
   copiesFree,
   copiesOver,
   exceedsOwned,
@@ -77,5 +78,24 @@ describe("ownedBreakdown", () => {
     expect(ownedBreakdown(unknown)).toBe(
       "Owned unknown · Here 2 · Elsewhere 0",
     );
+  });
+});
+
+const DEDUCTED = 3;
+const OPEN_COPIES = 2;
+
+describe("copiesElsewhere", () => {
+  it("counts the open spellbook again when it counts twice", () => {
+    expect(copiesElsewhere(DEDUCTED, OPEN_COPIES, false)).toBe(DEDUCTED);
+  });
+
+  it("leaves the open spellbook's own deduction out when it counts once", () => {
+    expect(copiesElsewhere(DEDUCTED, OPEN_COPIES, true)).toBe(
+      DEDUCTED - OPEN_COPIES,
+    );
+  });
+
+  it("never goes below zero", () => {
+    expect(copiesElsewhere(OPEN_COPIES, DEDUCTED, true)).toBe(0);
   });
 });

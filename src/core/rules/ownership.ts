@@ -4,7 +4,7 @@ export interface Ownership {
   owned: number | null;
   /** Copies in the spellbook being built. */
   here: number;
-  /** Copies in the other saved spellbooks that are set to deduct from the Collection. */
+  /** Copies in the saved spellbooks that are set to deduct from the Collection. */
   elsewhere: number;
 }
 
@@ -55,3 +55,22 @@ export const ownedBreakdown = (ownership: Ownership): string => {
 
   return parts.join(" · ");
 };
+
+/**
+ * Whether the open spellbook counts once when it is also switched on to
+ * deduct. It is off: the open spellbook counts again, so a spellbook loaded as
+ * the baseline for a new version still holds its copies back while the new
+ * version takes its own (Ben, 21 December 2026). Turn it on to count the open
+ * spellbook once instead, which suits editing a deducting spellbook in place.
+ */
+export const OPEN_SPELLBOOK_COUNTS_ONCE = false;
+
+/**
+ * The copies held by the spellbooks switched on to deduct, as "elsewhere".
+ * With `countOpenOnce`, the open spellbook's own deduction is left out of it.
+ */
+export const copiesElsewhere = (
+  deducted: number,
+  openCopies: number,
+  countOpenOnce: boolean,
+): number => (countOpenOnce ? Math.max(0, deducted - openCopies) : deducted);
