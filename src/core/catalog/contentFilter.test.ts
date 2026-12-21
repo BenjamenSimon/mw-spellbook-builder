@@ -1,5 +1,9 @@
 import type { CardStatus } from "@/core/rules/types";
-import { type ContentFilter, isHiddenBy } from "./contentFilter";
+import {
+  type ContentFilter,
+  isHiddenBy,
+  parseContentFilter,
+} from "./contentFilter";
 
 const STATUSES: CardStatus[] = ["printed", "promo", "concept", "unknown"];
 
@@ -15,14 +19,30 @@ describe("isHiddenBy", () => {
     expect(hiddenStatuses("printed")).toEqual(["concept"]);
   });
 
-  it("also hides unknown-set content when showing only printed products", () => {
-    expect(hiddenStatuses("verified")).toEqual(["concept", "unknown"]);
+  it("leaves unknown-set content visible so the gap gets noticed", () => {
+    expect(isHiddenBy("printed", "unknown")).toBe(false);
   });
 
   it("never hides a printed card or a promo", () => {
-    for (const filter of ["all", "printed", "verified"] as const) {
+    for (const filter of ["all", "printed"] as const) {
       expect(isHiddenBy(filter, "printed")).toBe(false);
       expect(isHiddenBy(filter, "promo")).toBe(false);
     }
+  });
+});
+
+describe("parseContentFilter", () => {
+  it("reads the two levels as stored", () => {
+    expect(parseContentFilter("all")).toBe("all");
+    expect(parseContentFilter("printed")).toBe("printed");
+  });
+
+  it("reads the retired verified level as printed, which hides the same cards", () => {
+    expect(parseContentFilter("verified")).toBe("printed");
+  });
+
+  it("falls back to showing everything for anything else", () => {
+    expect(parseContentFilter(null)).toBe("all");
+    expect(parseContentFilter("nonsense")).toBe("all");
   });
 });
