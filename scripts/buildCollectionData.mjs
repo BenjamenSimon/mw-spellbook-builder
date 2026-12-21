@@ -6,7 +6,9 @@
  *                                 errata flags, which scripts/buildErrata.mjs
  *                                 only uses as a cross-check
  *   src/data/provenance.json      the products each card and mage appears in,
- *                                 whether it was ever printed, and the source
+ *                                 whether it was ever printed, and the source;
+ *                                 for promo cards, their category and the
+ *                                 promo packs they came in (PROMO_PACKS)
  *
  * Usage:
  *   node scripts/buildCollectionData.mjs <path-to-xlsx>
@@ -92,6 +94,127 @@ const SEEN_IN_LG2_THREAD = new Set([
   "e281463b-47cd-4a50-b3bb-1b9a2861d3a3", // Tiger Stance
   "dfe3be2b-e227-4499-a23a-9bc779e849c0", // Voltaric Veil
 ]);
+
+// Promo packs, and the cards each one held (issue #4). The lists were read
+// from the pages under `sources` on 21 December 2026. "confirmed" means two
+// independent pages give the same cards; "lead" means one page does, or only a
+// community database entry, and it stays a lead until a second source agrees.
+// Every name must match a card in cards.json: the script stops when one does
+// not. A promo that no pack here names stays untraced; do not guess its pack.
+const PROMO_PACKS = [
+  {
+    id: "dice-tower-2013",
+    name: "Dice Tower 2013 funding campaign promo card set",
+    year: 2013,
+    how: "Dice Tower Kickstarter reward",
+    evidence: "lead",
+    cardCount: 10,
+    sources: [
+      "https://rulespal.com/mage-wars-dice-tower-2013/rulebook",
+      "https://boardgamematcher.com/game/mage-wars-dice-tower-2013-funding-campaign-promo-card-set",
+    ],
+    cards: [
+      "Akiro's Favor", "Ballista", "Bloodcrag Minotaur", "Critical Strike", "Gravikor",
+      "Hurl Meteorite", "Lion Savagery", "Morning Star", "Temple High Guard", "Vorpal Blade",
+    ],
+  },
+  {
+    id: "dice-tower-2014-funding",
+    name: "Dice Tower 2014 funding campaign promo card set",
+    year: 2014,
+    how: "Dice Tower Kickstarter reward",
+    evidence: "lead",
+    cardCount: 8,
+    sources: [
+      "https://rulespal.com/mage-wars-dice-tower-2014-funding-campaign-promo-card-set/rulebook",
+    ],
+    cards: [
+      "Dragon's Breath", "Chitin Armor", "Acid Blast", "Bloodthirsty Strike",
+      "Lightning Beetle", "Heart of Gravikor", "Gloves of Skill", "Flame Strike",
+    ],
+  },
+  {
+    id: "dice-tower-2014-store",
+    name: "Dice Tower 2014 Non-Kickstarter promo card set",
+    year: 2014,
+    how: "Sold by The Dice Tower, not given to Kickstarter backers",
+    evidence: "confirmed",
+    cardCount: 8,
+    sources: [
+      "https://boardgamegeekstore.com/collections/dicetower/products/mage-wars-dice-tower-2014-non-kickstarter-promo-card-set",
+      "https://rulespal.com/mage-wars-dice-tower-2014-promo/rulebook",
+    ],
+    cards: [
+      "Lightning Strike", "Circle of Light", "Gale Force Ring", "Windstorm",
+      "Wall of Poison Gas", "Pharaoh's Cheetah", "Death's Head Scorpion", "Mountain Ram",
+    ],
+  },
+  {
+    id: "dice-tower-2015",
+    name: "Dice Tower 2015 funding campaign promo card set",
+    year: 2015,
+    how: "Dice Tower Kickstarter reward (Promo Pack A)",
+    evidence: "lead",
+    cardCount: 8,
+    sources: [
+      "https://rulespal.com/mage-wars-dice-tower-2015-funding-campaign-promo-card-set/rulebook",
+      "https://boardgamematcher.com/game/mage-wars-dice-tower-2015-funding-campaign-promo-card-set",
+    ],
+    cards: [
+      "Bind Spirit", "Life Link", "Reinforce", "Hidden Tunnels",
+      "Messenger of Bim-Shalla", "Unstable Fire Imp", "Dwarf Kriegshammer", "Magma Golem",
+    ],
+  },
+  {
+    id: "dice-tower-2016",
+    name: "Dice Tower Promo 2016",
+    year: 2016,
+    how: "Dice Tower Kickstarter reward, for Mage Wars Academy and Arena",
+    evidence: "lead",
+    cardCount: 8,
+    sources: [
+      "https://boardgamegeekstore.com/collections/dicetower/products/mage-wars-dice-tower-promo-2016",
+    ],
+    cards: [
+      "Bound Healing", "Cowardice", "Miss", "Royal Armorer",
+      "Sanctuary", "Servant of Malacoda", "Silverclaw Ratel", "Stench of Death",
+    ],
+  },
+  {
+    id: "bgd-first-printing",
+    name: "Battlegrounds: Domination first printing promos",
+    year: 2015,
+    how: "Included in the first printing of Battlegrounds: Domination",
+    evidence: "confirmed",
+    cardCount: 2,
+    sources: [
+      "https://icv2.com/print/article/31070",
+      "https://www.nobleknight.com/P/2147598378/Mage-Wars-Arena---Battlegrounds-Domination-Expansion",
+      "https://dicetower.com/board-game/174451",
+    ],
+    cards: ["Ankh of Asyra", "Blur"],
+  },
+  {
+    id: "organized-play",
+    name: "Organized Play rewards",
+    how: "Given for taking part in Organized Play",
+    evidence: "lead",
+    sources: [
+      "https://boardmatch.app/en/game/147097",
+      "https://boardgamematcher.com/game/mage-wars-staff-of-storms-promo-card",
+    ],
+    cards: ["Oscuda", "Staff of Storms"],
+  },
+  {
+    id: "gen-con-2014",
+    name: "Gen Con 2014 promo",
+    year: 2014,
+    how: "Given out at Gen Con 2014",
+    evidence: "lead",
+    sources: ["https://boardgamematcher.com/game/mage-wars-victorian-griffin-promo-card"],
+    cards: ["Victorian Griffin"],
+  },
+];
 
 // Mage image card IDs from src/data/mages.ts. Used to identify mage rows
 // in the xlsx and build the mage provenance.
@@ -279,6 +402,31 @@ const statusOf = (sets, planned) => {
   return planned ? "concept" : "unknown";
 };
 
+// --- Promo cards: category, and the packs they came in (issue #4) ---
+// "exclusive": the promo is the only product the card is in. "reprint": the
+// card is also in a printed set; a Dice Tower promo that was later printed in
+// Lost Grimoire counts, even though the spreadsheet has no Promo copies for it.
+// "Alternate art" (a promo with its own art for a card that is also in a set)
+// cannot be read from the data, so it waits for a check by eye.
+const packIdsByName = new Map();
+for (const pack of PROMO_PACKS) {
+  for (const name of pack.cards) {
+    const key = nameKey(name);
+    packIdsByName.set(key, [...(packIdsByName.get(key) ?? []), pack.id]);
+  }
+}
+const promoOf = (sets, packs) => {
+  if (!sets.includes(PROMO) && packs.length === 0) return {};
+  const onlyPromo = sets.every((s) => s === PROMO);
+  return { promo: { category: onlyPromo ? "exclusive" : "reprint", packs } };
+};
+const promoPackSummary = Object.fromEntries(
+  PROMO_PACKS.map((p) => [
+    p.id,
+    { name: p.name, year: p.year, how: p.how, evidence: p.evidence, cardCount: p.cardCount, sources: p.sources },
+  ]),
+);
+
 // --- One entry per app card ---
 const cardCopyCounts = {};
 const provenanceCards = {};
@@ -351,11 +499,19 @@ for (const card of cards) {
     status,
     source,
     code: printedCode,
+    ...promoOf(sets, packIdsByName.get(nameKey(card.name)) ?? []),
   };
   if (counts.some((c) => c > 0)) cardCopyCounts[id] = counts;
 }
 console.log(`Card copy counts: ${Object.keys(cardCopyCounts).length}`);
 console.log(`Placed by the Lost Grimoire 2 thread: ${stats.bySource.thread ?? 0} of ${SEEN_IN_LG2_THREAD.size}`);
+const cardNameKeys = new Set(cards.map((c) => nameKey(c.name)));
+const missingPackCards = PROMO_PACKS.flatMap((pack) =>
+  pack.cards.filter((name) => !cardNameKeys.has(nameKey(name))).map((name) => `${pack.id}: ${name}`),
+);
+if (missingPackCards.length > 0) {
+  throw new Error(`Promo pack cards that match no card: ${missingPackCards.join(", ")}`);
+}
 
 // --- Mages: the same rules, by the id of the mage's image card ---
 // The spreadsheet files the Adramelech Warlock under another GUID than the
@@ -432,7 +588,7 @@ writeFileSync(
 );
 writeFileSync(
   PROVENANCE_PATH,
-  `{\n  "cards": ${oneLinePerKey(provenanceCards)},\n  "mages": ${oneLinePerKey(provenanceMages)}\n}\n`,
+  `{\n  "cards": ${oneLinePerKey(provenanceCards)},\n  "mages": ${oneLinePerKey(provenanceMages)},\n  "promoPacks": ${oneLinePerKey(promoPackSummary)}\n}\n`,
 );
 console.log(`Written: ${COLLECTION_PATH}, ${PROVENANCE_PATH}`);
 
@@ -440,6 +596,12 @@ console.log(`Written: ${COLLECTION_PATH}, ${PROVENANCE_PATH}`);
 const list = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ");
 console.log(`\nSets found from: ${list(stats.bySource)}`);
 console.log(`Status: ${list(stats.byStatus)}`);
+const promoCards = cards.filter((c) => provenanceCards[c.id.toLowerCase()].promo);
+const promoByCategory = {};
+for (const c of promoCards) bump(promoByCategory, provenanceCards[c.id.toLowerCase()].promo.category);
+console.log(`Promo cards: ${promoCards.length} (${list(promoByCategory)})`);
+const untracedPromos = promoCards.filter((c) => provenanceCards[c.id.toLowerCase()].promo.packs.length === 0);
+console.log(`Promo cards with no traced pack (${untracedPromos.length}): ${untracedPromos.map((c) => c.name).join(", ")}`);
 console.log(`Mage status: ${list(Object.values(provenanceMages).reduce((o, m) => (bump(o, m.status), o), {}))}`);
 console.log(`Printed codes with no known product: ${list(stats.unmappedPrefixes) || "none"}`);
 console.log(`Codes ignored because several different cards share them: ${stats.placeholderCodes.length} ${stats.placeholderCodes.slice(0, 30).join(", ")}`);
