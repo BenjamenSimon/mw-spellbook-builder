@@ -4,6 +4,29 @@ A phone-first spellbook builder for Mage Wars Arena, made for the cckarchev club
 
 It is a static site with no backend, live at [mw-spellbook-builder.cckarchev.ar](https://mw-spellbook-builder.cckarchev.ar). Everything is kept in the browser's `localStorage`: each mage has its own draft, saved on every change, and its own named spellbooks, saved from the actions under the spellbook header.
 
+## What is different in this fork
+
+This is a personal fork of [cckarchev/mw-spellbook-builder](https://github.com/cckarchev/mw-spellbook-builder), kept by [BenjamenSimon](https://github.com/BenjamenSimon). The live site above is the original, so to try the fork you run it yourself (see below). The aim is to make the app's card, set and mage data match a real collection of Mage Wars Arena cards, and to make it easy to build spellbooks from the cards you own. Progress is tracked in the [issues](https://github.com/BenjamenSimon/mw-spellbook-builder/issues), starting with the roadmap in #1.
+
+What it adds:
+
+- **Collection.** Enter the products you own. Each card then shows a line such as "5 owned (3 used)", in red when a spellbook takes more copies than you own. Mages from products you do not own are dimmed on the mage picker, and the sets you own start selected in the Expansion filter.
+- **Spellbooks dialog.** The Spellbooks button beside Collection lists every mage's official and saved spellbooks. Each one has a switch that counts it against your owned copies.
+- **Card data.** A card shows the sets it appears in and whether it was printed, is a promo, or is only a concept for the unreleased Lost Grimoire Vol. 2. Each mage's Channeling comes from its rulebook or stats card, with a note under the stats card image when the image prints a different number.
+- **Errata and clarifications.** Cards that the official Rules Supplement marks as errata get a marker, and the Supplement's wording shows in their details. Its other clarifications show in a section of their own. Both are built from the Supplement by `scripts/buildErrata.mjs`.
+- **Card details.** A cost breakdown, keyword popups that stack with a back button, a wider card popup in the grid view, and a list of the tokens a spellbook needs.
+
+All of this is on the `main` branch.
+
+To run it locally you need Node 24.21 or later. Then:
+
+```sh
+npm install
+npm run dev
+```
+
+Open `localhost:5173`. The other commands are in the table below. Your collection and spellbooks stay in your browser's `localStorage`, so a new browser or device starts empty.
+
 ## Stack
 
 - **React 19** + **TypeScript**
