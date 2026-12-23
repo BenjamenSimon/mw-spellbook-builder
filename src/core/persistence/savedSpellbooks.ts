@@ -12,6 +12,11 @@ export interface SavedSpellbook {
   spellbook: Spellbook;
 }
 
+/** The name an official spellbook goes by in lists and in deduction keys. */
+export const OFFICIAL_SPELLBOOK_NAME = "Official spellbook";
+
+const KEY_SEPARATOR = "::";
+
 /**
  * Stable key identifying a saved spellbook in the Collection's deductions:
  * "mageId::name".
@@ -19,7 +24,13 @@ export interface SavedSpellbook {
 export const savedSpellbookKey = (
   mageId: string | null,
   name: string,
-): string => `${mageId ?? "unknown"}::${name}`;
+): string => `${mageId ?? "unknown"}${KEY_SEPARATOR}${name}`;
+
+const nameInKey = (key: string): string =>
+  key.slice(key.indexOf(KEY_SEPARATOR) + KEY_SEPARATOR.length);
+
+export const isOfficialKey = (key: string): boolean =>
+  nameInKey(key) === OFFICIAL_SPELLBOOK_NAME;
 
 /**
  * The mage's saved spellbooks as name to encodeSpellbook string; empty when
@@ -101,6 +112,16 @@ export const loadSavedSpellbook = (
   }
 
   return decodeFor(mageId, encoded);
+};
+
+/**
+ * The card counts the saved spellbook behind a deduction key holds now; null
+ * when no saved spellbook goes by it.
+ */
+export const savedCountsOfKey = (key: string): Spellbook["counts"] | null => {
+  const mageId = key.slice(0, key.indexOf(KEY_SEPARATOR));
+
+  return loadSavedSpellbook(mageId, nameInKey(key))?.counts ?? null;
 };
 
 /**

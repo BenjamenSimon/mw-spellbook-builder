@@ -1,5 +1,6 @@
 import { ConfirmDialog } from "@/components/confirm-dialog/ConfirmDialog";
 import { Dialog } from "@/components/dialog/Dialog";
+import { OFFICIAL_SPELLBOOK_NAME as OFFICIAL_ROW_NAME } from "@/core/persistence/savedSpellbooks";
 import { SavedSpellbookRow } from "@/features/shared/load-dialog/saved-spellbook-row/SavedSpellbookRow";
 import {
   isCollectionActive,
@@ -15,7 +16,6 @@ import type {
 } from "./useSpellbooksDialog";
 
 const TITLE = "Spellbooks";
-const OFFICIAL_ROW_NAME = "Official spellbook";
 
 interface MageSectionProps {
   group: MageSpellbooks;

@@ -4,14 +4,13 @@ import { hasUnsavedDraft } from "@/core/persistence/drafts";
 import {
   deleteSavedSpellbook,
   type SavedSpellbook,
-  savedSpellbookKey,
   savedSpellbooks,
 } from "@/core/persistence/savedSpellbooks";
 import { builderPath } from "@/core/routing/builderPath";
 import type { Mage, Spellbook } from "@/core/rules/types";
 import { mages } from "@/data/catalog";
 import { officialSpellbook } from "@/data/officialSpellbooks";
-import { useCollectionStore } from "@/store/useCollectionStore";
+import { stopDeducting } from "@/store/useCollectionStore";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
 
 /** A mage's official spellbook, when it has one, and its saved spellbooks. */
@@ -46,20 +45,6 @@ const readSpellbooks = (): MageSpellbooks[] =>
       saved: savedSpellbooks(mage.id),
     }))
     .filter(({ official, saved }) => official !== null || saved.length > 0);
-
-/**
- * Takes a deleted spellbook off the Collection's deductions, so its cards are
- * not counted for good once there is no switch left to turn it off.
- */
-const stopDeducting = (mage: Mage, name: string) => {
-  const key = savedSpellbookKey(mage.id, name);
-  const { deducted, toggleDeduct } = useCollectionStore.getState();
-  const counts = deducted[key];
-
-  if (counts) {
-    toggleDeduct(key, counts);
-  }
-};
 
 /**
  * Loading a spellbook from the list, with a confirm first when it would replace
@@ -119,7 +104,7 @@ const useDeleteChoice = (onDeleted: () => void) => {
     const { mage, name } = pendingDelete;
 
     deleteSavedSpellbook(mage.id, name);
-    stopDeducting(mage, name);
+    stopDeducting(mage.id, name);
 
     // The spellbook stays, as a draft that no longer comes from a saved one.
     if (spellbook.mageId === mage.id && currentName === name) {
