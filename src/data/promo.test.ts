@@ -95,3 +95,18 @@ describe("promo packs", () => {
     expect(promoOf("Altar of Peace")?.packs).toEqual([]);
   });
 });
+
+describe("promo sets", () => {
+  it("lists only the set for a promo that is sold in one", () => {
+    const gravikor = cards.find((card) => card.name === "Gravikor");
+
+    expect(gravikor?.sets).toEqual(["Battlegrounds: Domination"]);
+  });
+
+  it("lists Promo only for the cards that are only a promo", () => {
+    const listed = cards.filter((card) => card.sets.includes(PROMO_PRODUCT));
+
+    expect(listed).toEqual(inCategory("exclusive"));
+    expect(listed.every((card) => card.sets.length === 1)).toBe(true);
+  });
+});
