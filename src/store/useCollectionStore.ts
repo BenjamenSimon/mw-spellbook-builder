@@ -1,4 +1,9 @@
 import { create } from "zustand";
+import {
+  isOfficialKey,
+  savedCountsOfKey,
+  savedSpellbookKey,
+} from "@/core/persistence/savedSpellbooks";
 import { readStoredJson, writeStored } from "@/core/persistence/storage";
 import { cardCopyCounts, PRODUCTS } from "@/data/collectionData";
 import { provenanceFor } from "@/data/provenance";
@@ -14,16 +19,48 @@ const readProductCopies = (): number[] => {
   return new Array<number>(PRODUCTS.length).fill(0);
 };
 
+type Counts = Record<string, number>;
+type Deducted = Record<string, Counts>;
+
+/**
+ * The switched-on spellbooks as they stand now: one saved again holds what it
+ * holds today, and a deleted one holds nothing. Official spellbooks keep their
+ * counts.
+ */
+export const currentDeductions = (stored: Deducted): Deducted =>
+  Object.fromEntries(
+    Object.entries(stored).flatMap(([key, counts]): [string, Counts][] => {
+      const now = savedCountsOfKey(key) ?? (isOfficialKey(key) ? counts : null);
+
+      return now ? [[key, now]] : [];
+    }),
+  );
+
 /**
  * Deducted spellbooks are persisted as { key → cardCounts } where `key` is
  * "mageId::name".
  */
-const readDeducted = (): Record<string, Record<string, number>> => {
+const readDeducted = (): Deducted => {
   const stored = readStoredJson(DEDUCT_KEY);
   if (stored && typeof stored === "object" && !Array.isArray(stored)) {
-    return stored as Record<string, Record<string, number>>;
+    return currentDeductions(stored as Deducted);
   }
   return {};
+};
+
+/** The deductions with one spellbook's counts set, or with null taken off. */
+const withDeduction = (
+  deducted: Deducted,
+  key: string,
+  counts: Counts | null,
+): Deducted => {
+  const next = { ...deducted };
+  if (counts) {
+    next[key] = counts;
+  } else {
+    delete next[key];
+  }
+  return next;
 };
 
 /** Sums card counts across all deducted spellbooks into one flat map. */
@@ -37,6 +74,12 @@ const flattenDeducted = (
     }
   }
   return result;
+};
+
+/** Stores the deductions and gives the state that goes with them. */
+const deductionState = (next: Deducted) => {
+  writeStored(DEDUCT_KEY, JSON.stringify(next));
+  return { deducted: next, deductedFlat: flattenDeducted(next) };
 };
 
 /**
@@ -95,6 +138,8 @@ interface CollectionState {
 
   setProductCopies: (index: number, count: number) => void;
   toggleDeduct: (key: string, counts: Record<string, number>) => void;
+  /** Updates a switched-on spellbook's counts; with null, switches it off. */
+  refreshDeducted: (key: string, counts: Counts | null) => void;
   isDeducted: (key: string) => boolean;
   reset: () => void;
 }
@@ -114,14 +159,16 @@ export const useCollectionStore = create<CollectionState>()((set, get) => {
     },
 
     toggleDeduct: (key, counts) => {
-      const next = { ...get().deducted };
-      if (next[key]) {
-        delete next[key];
-      } else {
-        next[key] = counts;
+      const current = get().deducted;
+      const next = current[key] ? null : counts;
+      set(deductionState(withDeduction(current, key, next)));
+    },
+
+    refreshDeducted: (key, counts) => {
+      const current = get().deducted;
+      if (current[key]) {
+        set(deductionState(withDeduction(current, key, counts)));
       }
-      writeStored(DEDUCT_KEY, JSON.stringify(next));
-      set({ deducted: next, deductedFlat: flattenDeducted(next) });
     },
 
     isDeducted: (key) => Boolean(get().deducted[key]),
@@ -133,3 +180,10 @@ export const useCollectionStore = create<CollectionState>()((set, get) => {
     },
   };
 });
+
+/** Takes a deleted spellbook off the deductions. */
+export const stopDeducting = (mageId: string, name: string): void => {
+  useCollectionStore
+    .getState()
+    .refreshDeducted(savedSpellbookKey(mageId, name), null);
+};

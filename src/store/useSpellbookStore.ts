@@ -6,11 +6,22 @@ import {
   writeCurrentMageId,
   writeDraft,
 } from "@/core/persistence/drafts";
-import { saveSpellbook } from "@/core/persistence/savedSpellbooks";
+import {
+  savedSpellbookKey,
+  saveSpellbook,
+} from "@/core/persistence/savedSpellbooks";
 import { emptySpellbook } from "@/core/rules/spellbookChanges";
 import type { Spellbook } from "@/core/rules/types";
 import { canAddCopy } from "@/core/rules/validateSpellbook";
 import { cardsById, spellbookMage } from "@/data/catalog";
+import { useCollectionStore } from "./useCollectionStore";
+
+/** A spellbook saved over keeps deducting, now with what it holds. */
+const refreshDeduction = (name: string, { mageId, counts }: Spellbook) => {
+  useCollectionStore
+    .getState()
+    .refreshDeducted(savedSpellbookKey(mageId, name), counts);
+};
 
 interface SpellbookStore {
   /**
@@ -137,6 +148,7 @@ export const createSpellbookStore = () => {
         return false;
       }
 
+      refreshDeduction(name, spellbook);
       set({ name, savedRevision: savedRevision + 1 });
 
       return true;
