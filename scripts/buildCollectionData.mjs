@@ -402,6 +402,14 @@ const statusOf = (sets, planned) => {
   return planned ? "concept" : "unknown";
 };
 
+// Ben's rule (issue #4): a card you can buy in a set is that set's card, so it
+// lists Promo only when no other product has it. The promo block still records
+// that it was given out as a promo too.
+const shopSets = (sets) => {
+  const inShops = sets.filter((s) => s !== PROMO);
+  return inShops.length > 0 ? inShops : sets;
+};
+
 // --- Promo cards: category, and the packs they came in (issue #4) ---
 // "exclusive": the promo is the only product the card is in. "reprint": the
 // card is also in a printed set; a Dice Tower promo that was later printed in
@@ -476,7 +484,8 @@ for (const card of cards) {
     source = "octgn";
   }
   if (source === "copies" && codeProduct === PROMO && !sets.includes(PROMO)) {
-    // Reprinted in a later product, but first printed as a promo.
+    // Reprinted in a later product, but first printed as a promo. This feeds
+    // the promo block; shopSets keeps Promo out of the card's listed sets.
     sets = PRODUCTS.filter((p) => p === PROMO || sets.includes(p));
     source = "copies+code";
   }
@@ -494,7 +503,7 @@ for (const card of cards) {
   bump(stats.byStatus, status);
 
   provenanceCards[id] = {
-    sets,
+    sets: shopSets(sets),
     plannedIn: planned ? [LG2] : [],
     status,
     source,
