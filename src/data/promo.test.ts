@@ -5,7 +5,7 @@ const PROMO_PRODUCT = "Promo";
 const PROMO_CARDS = 71;
 const EXCLUSIVE_CARDS = 34;
 const REPRINT_CARDS = 37;
-const UNTRACED_CARDS = 24;
+const UNTRACED_CARDS = 22;
 
 const promoOf = (name: string) => {
   const card = cards.find((candidate) => candidate.name === name);

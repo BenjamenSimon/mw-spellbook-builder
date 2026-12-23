@@ -202,8 +202,10 @@ const PROMO_PACKS = [
     sources: [
       "https://boardmatch.app/en/game/147097",
       "https://boardgamematcher.com/game/mage-wars-staff-of-storms-promo-card",
+      "https://boardgamematcher.com/game/mage-wars-bloodwave-greatbow-promo-card",
+      "https://boardgamematcher.com/game/mage-wars-wall-of-force-promo-card",
     ],
-    cards: ["Oscuda", "Staff of Storms"],
+    cards: ["Bloodwave Greatbow", "Oscuda", "Staff of Storms", "Wall of Force"],
   },
   {
     id: "gen-con-2014",

@@ -74,7 +74,7 @@
     "bd37ecb3-e239-4e72-a780-99927244e35c": {"sets":["Forged in Fire"],"plannedIn":[],"status":"printed","source":"copies","code":"MWSTX2FFQ02"},
     "dc82a5de-08e5-449d-a4c1-1ee193f816af": {"sets":["Druid vs Necromancer"],"plannedIn":[],"status":"printed","source":"copies","code":"DNW01"},
     "cf7f7354-c8ea-4875-9bd5-3452200c1c66": {"sets":["Promo"],"plannedIn":["Lost Grimoire Vol. 2"],"status":"promo","source":"copies","code":"MWPROMO38","promo":{"category":"exclusive","packs":["dice-tower-2014-funding"]}},
-    "850ee867-2d89-47bc-9d72-1569daa39698": {"sets":["Promo"],"plannedIn":["Lost Grimoire Vol. 2"],"status":"promo","source":"copies","code":"MWPROMO59","promo":{"category":"exclusive","packs":[]}},
+    "850ee867-2d89-47bc-9d72-1569daa39698": {"sets":["Promo"],"plannedIn":["Lost Grimoire Vol. 2"],"status":"promo","source":"copies","code":"MWPROMO59","promo":{"category":"exclusive","packs":["organized-play"]}},
     "c64d33e9-0129-4eca-87eb-5f6ca2fa7e05": {"sets":["Academy Druid"],"plannedIn":[],"status":"printed","source":"copies","code":"MWADRQ01"},
     "64ac6979-be87-4a71-b840-c60fade56a13": {"sets":["Core Set","Core Set (2015)","Core Spell Tome 1"],"plannedIn":[],"status":"printed","source":"copies","code":"MW1C05"},
     "8e8875af-7018-4fa1-8c98-65358d164fca": {"sets":["Promo"],"plannedIn":["Lost Grimoire Vol. 2"],"status":"promo","source":"copies","code":"MWPROMO79","promo":{"category":"exclusive","packs":["bgd-first-printing"]}},
@@ -784,7 +784,7 @@
     "2518e7c2-bb94-4061-b2fc-f0435ef7e861": {"sets":["Druid vs Necromancer"],"plannedIn":[],"status":"printed","source":"copies","code":"DNW02"},
     "a81df3d7-fcb9-4afb-8da8-6e24db0f064e": {"sets":["Forged in Fire"],"plannedIn":[],"status":"printed","source":"copies","code":"MWSTX2FFW01"},
     "4223e20b-75b1-4f21-938e-a4a8acf06195": {"sets":["Core Set","Core Set (2015)","Core Spell Tome 1"],"plannedIn":[],"status":"printed","source":"copies","code":"MW1W03"},
-    "82ce9e6d-a218-488a-843c-46b85f3f393d": {"sets":["Battlegrounds: Domination"],"plannedIn":[],"status":"printed","source":"copies+code","code":"MWPROMO24","promo":{"category":"reprint","packs":[]}},
+    "82ce9e6d-a218-488a-843c-46b85f3f393d": {"sets":["Battlegrounds: Domination"],"plannedIn":[],"status":"printed","source":"copies+code","code":"MWPROMO24","promo":{"category":"reprint","packs":["organized-play"]}},
     "61dd52be-2c3b-420c-937a-dd1bdf44dd80": {"sets":["Forcemaster vs Warlord"],"plannedIn":[],"status":"printed","source":"copies","code":"FWW01"},
     "3f55236b-06d9-48da-97d6-fc56994846f1": {"sets":["Lost Grimoire"],"plannedIn":[],"status":"printed","source":"copies","code":"LG01W01","promo":{"category":"reprint","packs":["dice-tower-2014-store"]}},
     "a7287ca4-7c90-42aa-9c86-c8a6bedc286b": {"sets":["Conquest of Kumanjaro"],"plannedIn":[],"status":"printed","source":"copies","code":"MWSTX1CKW01"},
@@ -849,7 +849,7 @@
     "dice-tower-2015": {"name":"Dice Tower 2015 funding campaign promo card set","year":2015,"how":"Dice Tower Kickstarter reward (Promo Pack A)","evidence":"lead","cardCount":8,"sources":["https://rulespal.com/mage-wars-dice-tower-2015-funding-campaign-promo-card-set/rulebook","https://boardgamematcher.com/game/mage-wars-dice-tower-2015-funding-campaign-promo-card-set"]},
     "dice-tower-2016": {"name":"Dice Tower Promo 2016","year":2016,"how":"Dice Tower Kickstarter reward, for Mage Wars Academy and Arena","evidence":"lead","cardCount":8,"sources":["https://boardgamegeekstore.com/collections/dicetower/products/mage-wars-dice-tower-promo-2016"]},
     "bgd-first-printing": {"name":"Battlegrounds: Domination first printing promos","year":2015,"how":"Included in the first printing of Battlegrounds: Domination","evidence":"confirmed","cardCount":2,"sources":["https://icv2.com/print/article/31070","https://www.nobleknight.com/P/2147598378/Mage-Wars-Arena---Battlegrounds-Domination-Expansion","https://dicetower.com/board-game/174451"]},
-    "organized-play": {"name":"Organized Play rewards","how":"Given for taking part in Organized Play","evidence":"lead","sources":["https://boardmatch.app/en/game/147097","https://boardgamematcher.com/game/mage-wars-staff-of-storms-promo-card"]},
+    "organized-play": {"name":"Organized Play rewards","how":"Given for taking part in Organized Play","evidence":"lead","sources":["https://boardmatch.app/en/game/147097","https://boardgamematcher.com/game/mage-wars-staff-of-storms-promo-card","https://boardgamematcher.com/game/mage-wars-bloodwave-greatbow-promo-card","https://boardgamematcher.com/game/mage-wars-wall-of-force-promo-card"]},
     "gen-con-2014": {"name":"Gen Con 2014 promo","year":2014,"how":"Given out at Gen Con 2014","evidence":"lead","sources":["https://boardgamematcher.com/game/mage-wars-victorian-griffin-promo-card"]}
   }
 }
