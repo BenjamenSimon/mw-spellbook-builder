@@ -5,6 +5,7 @@ import {
   isCollectionActive,
   useCollectionStore,
 } from "@/store/useCollectionStore";
+import { ImportSpellbook } from "./ImportSpellbook";
 import styles from "./SpellbooksDialogs.module.css";
 import type {
   DeleteChoice,
@@ -95,6 +96,7 @@ export const SpellbooksDialogs = ({
             onDelete={spellbooks.requestDelete}
           />
         ))}
+        <ImportSpellbook onImported={spellbooks.refresh} />
       </Dialog>
       <ConfirmDialog
         open={spellbooks.pendingLoad !== null}

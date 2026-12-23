@@ -150,11 +150,12 @@ export const useSpellbooksDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [books, setBooks] = useState<MageSpellbooks[]>([]);
 
+  const refresh = () => setBooks(readSpellbooks());
   const loading = useLoadChoice(() => setIsOpen(false));
-  const deleting = useDeleteChoice(() => setBooks(readSpellbooks()));
+  const deleting = useDeleteChoice(refresh);
 
   const open = () => {
-    setBooks(readSpellbooks());
+    refresh();
     setIsOpen(true);
   };
 
@@ -164,7 +165,7 @@ export const useSpellbooksDialog = () => {
     deleting.cancelDelete();
   };
 
-  return { isOpen, books, open, close, ...loading, ...deleting };
+  return { isOpen, books, open, close, refresh, ...loading, ...deleting };
 };
 
 export type SpellbooksController = ReturnType<typeof useSpellbooksDialog>;
