@@ -32,3 +32,16 @@ describe("TokenTracker", () => {
     expect(screen.queryByText("Mage markers")).not.toBeInTheDocument();
   });
 });
+
+describe("TokenTracker pictures", () => {
+  it("puts the module's marker beside a token's name", () => {
+    render(
+      <TokenTracker spellbook={spellbookOf("beastmaster", "Hunting Spear")} />,
+    );
+
+    expect(screen.getByText("Pet").querySelector("img")).toHaveAttribute(
+      "src",
+      "/tokens/pet.webp",
+    );
+  });
+});
