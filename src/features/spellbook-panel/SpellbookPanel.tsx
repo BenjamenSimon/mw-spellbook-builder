@@ -11,6 +11,7 @@ import {
 } from "@/features/shared/view-switch/useViewMode";
 import { ViewSwitch } from "@/features/shared/view-switch/ViewSwitch";
 import { Groups } from "./Groups";
+import { RemoveIllegalCards } from "./RemoveIllegalCards";
 import styles from "./SpellbookPanel.module.css";
 import { useLastCopyConfirm } from "./useLastCopyConfirm";
 
@@ -79,6 +80,11 @@ export const SpellbookPanel = ({
           ))}
         </ul>
       ) : null}
+      <RemoveIllegalCards
+        spellbook={spellbook}
+        mage={mage}
+        issues={summary.issues}
+      />
       <Groups
         groups={groups}
         spellbook={spellbook}
