@@ -13,3 +13,10 @@ const LOAD_PATH =
 
 /** Font Awesome "folder-open": load a saved spellbook. */
 export const LoadIcon = () => <FaIcon width={LOAD_WIDTH} path={LOAD_PATH} />;
+
+const SWAP_WIDTH = 512;
+const SWAP_PATH =
+  "M352 48l128 112-128 112v-72H32v-80h320zM160 240L32 352l128 112v-72h320v-80H160z";
+
+/** Two opposing arrows: swap. */
+export const SwapIcon = () => <FaIcon width={SWAP_WIDTH} path={SWAP_PATH} />;
