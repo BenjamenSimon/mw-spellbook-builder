@@ -1,4 +1,4 @@
-import { spellbookText } from "@/core/export/spellbookText";
+import { spellbookFileText, spellbookText } from "@/core/export/spellbookText";
 import { builderPath } from "@/core/routing/builderPath";
 import type { Mage, Spellbook } from "@/core/rules/types";
 import type { SpellbookSummary } from "@/core/rules/validateSpellbook";
@@ -10,8 +10,10 @@ import {
   type ActionMenuItem,
 } from "@/features/shared/action-menu/ActionMenu";
 import { copyWithToast, LINK_COPIED } from "@/features/shared/copyWithToast";
+import { downloadText } from "@/features/shared/downloadText";
 import { LinkIcon } from "@/features/shared/LinkIcon";
-import { CopyIcon, ShareIcon } from "./Icons";
+import { useSpellbookStore } from "@/store/useSpellbookStore";
+import { CopyIcon, DownloadIcon, ShareIcon } from "./Icons";
 
 interface ShareActionsProps {
   spellbook: Spellbook;
@@ -19,9 +21,19 @@ interface ShareActionsProps {
   summary: SpellbookSummary;
 }
 
+/** Saves the spellbook as a .txt file, named after it or else its mage. */
+const saveAsFile = (
+  { spellbook, mage, summary }: ShareActionsProps,
+  name: string | null,
+) =>
+  downloadText(
+    `${name ?? mage.name}.txt`,
+    spellbookFileText(spellbook, mage, summary, cardsById),
+  );
+
 /**
- * The Share menu: the share sheet on phones that have one; the copy items work
- * everywhere.
+ * The Share menu: the share sheet on phones that have one; the copy and save
+ * items work everywhere.
  */
 export const ShareActions = ({
   spellbook,
@@ -34,6 +46,7 @@ export const ShareActions = ({
     magePath: builderPath(mage.name, "cards"),
   });
   const canShare = typeof navigator.share === "function";
+  const name = useSpellbookStore((state) => state.name);
 
   const share = async () => {
     try {
@@ -62,6 +75,11 @@ export const ShareActions = ({
           spellbookText(spellbook, mage, summary, cardsById, url),
           "Text copied",
         ),
+    },
+    {
+      label: "Save as .txt",
+      icon: <DownloadIcon />,
+      onSelect: () => saveAsFile({ spellbook, mage, summary }, name),
     },
   ];
   const items = canShare ? [shareItem, ...copyItems] : copyItems;

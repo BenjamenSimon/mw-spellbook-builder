@@ -5,12 +5,15 @@ import { plural } from "@/core/text/plural";
 const NOTE_SEPARATOR = ". ";
 const CHOOSE_MAGE = "Choose one to keep building.";
 
-const unknownCardsLine = (count: number): string => {
+export const unknownCardsLine = (
+  count: number,
+  where = "in the link",
+): string => {
   const cards = plural(count, "card", "cards");
   const verb = count === 1 ? "is" : "are";
   const leftOut = count === 1 ? "was left out" : "were left out";
 
-  return `${cards} in the link ${verb} not in the catalog and ${leftOut}`;
+  return `${cards} ${where} ${verb} not in the catalog and ${leftOut}`;
 };
 
 const issueLine = (

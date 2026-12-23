@@ -13,3 +13,12 @@ const COPY_PATH =
 
 /** Font Awesome "copy": two stacked pages. */
 export const CopyIcon = () => <FaIcon width={COPY_WIDTH} path={COPY_PATH} />;
+
+const DOWNLOAD_WIDTH = 512;
+const DOWNLOAD_PATH =
+  "M224 32h64v242l73-73 46 46-151 151-151-151 46-46 73 73zM64 424h384v56H64z";
+
+/** An arrow into a tray: save to a file. */
+export const DownloadIcon = () => (
+  <FaIcon width={DOWNLOAD_WIDTH} path={DOWNLOAD_PATH} />
+);
