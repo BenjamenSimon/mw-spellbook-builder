@@ -1,4 +1,5 @@
 import type { Card, Spellbook } from "@/core/rules/types";
+import { tokenPictures } from "@/core/stats/tokenPictures";
 import { tokensNeeded } from "@/core/stats/tokens";
 import { cardsById } from "@/data/catalog";
 import styles from "./TokenTracker.module.css";
@@ -27,6 +28,9 @@ const TokenList = ({ label, tokens, always = false, none }: TokenListProps) => {
         <ul className={styles.list}>
           {tokens.map((token) => (
             <li key={token} className={styles.token} data-always={always}>
+              {tokenPictures(token).map((src) => (
+                <img key={src} className={styles.picture} src={src} alt="" />
+              ))}
               {token}
             </li>
           ))}
