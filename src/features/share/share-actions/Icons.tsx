@@ -22,3 +22,10 @@ const DOWNLOAD_PATH =
 export const DownloadIcon = () => (
   <FaIcon width={DOWNLOAD_WIDTH} path={DOWNLOAD_PATH} />
 );
+
+const PRINT_WIDTH = 512;
+const PRINT_PATH =
+  "M128 32h256v96H128zM64 160h384v192h-64v-64H128v64H64zM160 320h192v160H160z";
+
+/** A printer. */
+export const PrintIcon = () => <FaIcon width={PRINT_WIDTH} path={PRINT_PATH} />;

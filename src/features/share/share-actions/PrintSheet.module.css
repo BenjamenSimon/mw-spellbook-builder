@@ -1,0 +1,66 @@
+/* Only ever seen on paper. */
+.sheet {
+  display: none;
+}
+
+@media print {
+  body:has(.sheet) {
+    background: #fff;
+  }
+
+  body:has(.sheet) > #root,
+  body:has(.sheet) > :not(.sheet) {
+    display: none;
+  }
+
+  .sheet {
+    display: block;
+    font-size: 10pt;
+  }
+
+  .sheet * {
+    color: #000;
+  }
+
+  .list {
+    column-count: 2;
+    column-gap: 10mm;
+  }
+
+  .group {
+    break-inside: avoid;
+    margin-top: 4mm;
+  }
+
+  .group h2 {
+    font-size: 11pt;
+  }
+
+  .group ul {
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 3mm;
+  }
+
+  .pictures {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    list-style: none;
+    break-before: page;
+  }
+
+  .picture {
+    text-align: center;
+    break-inside: avoid;
+  }
+
+  .picture img {
+    display: block;
+    width: 100%;
+  }
+}
