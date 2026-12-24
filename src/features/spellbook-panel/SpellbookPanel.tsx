@@ -10,6 +10,7 @@ import {
   type ViewMode,
 } from "@/features/shared/view-switch/useViewMode";
 import { ViewSwitch } from "@/features/shared/view-switch/ViewSwitch";
+import { CardImages } from "./CardImages";
 import { Groups } from "./Groups";
 import { RemoveIllegalCards } from "./RemoveIllegalCards";
 import styles from "./SpellbookPanel.module.css";
@@ -60,19 +61,29 @@ export const SpellbookPanel = ({
   const isColumn = variant === "column";
   const view = isColumn ? COLUMN_VIEW : storedView;
 
-  // An empty spellbook has nothing to show either way, so it gets no view
-  // switch.
+  // An empty spellbook has nothing to show either way, so it gets no toolbar.
   const isEmpty = groups.length === 0;
-  const showViewSwitch = !isEmpty && !isColumn;
+  const groupsProps = {
+    groups,
+    spellbook,
+    mage,
+    summary,
+    onAdd,
+    onRemove: requestRemove,
+  };
 
   return (
     <div className={styles.spellbook}>
       {isEmpty ? <EmptyMessage>{EMPTY_TEXT[variant]}</EmptyMessage> : null}
-      {showViewSwitch ? (
+      {isEmpty ? null : (
         <div className={styles.toolbar}>
-          <ViewSwitch view={view} onChange={setView} />
+          {isColumn ? (
+            <CardImages {...groupsProps} />
+          ) : (
+            <ViewSwitch view={view} onChange={setView} />
+          )}
         </div>
-      ) : null}
+      )}
       {!isEmpty && problems.length > 0 ? (
         <ul className={styles.problems} aria-label="Problems">
           {problems.map((problem) => (
@@ -85,15 +96,7 @@ export const SpellbookPanel = ({
         mage={mage}
         issues={summary.issues}
       />
-      <Groups
-        groups={groups}
-        spellbook={spellbook}
-        mage={mage}
-        summary={summary}
-        view={view}
-        onAdd={onAdd}
-        onRemove={requestRemove}
-      />
+      <Groups {...groupsProps} view={view} />
       <ConfirmDialog
         open={pendingCard !== undefined}
         title={`Remove ${pendingCard?.name ?? "card"}?`}

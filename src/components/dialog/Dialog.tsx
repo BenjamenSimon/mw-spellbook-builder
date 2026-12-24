@@ -38,6 +38,10 @@ const focusFirst = (panel: HTMLElement) => {
   panel.querySelector<HTMLElement>("button")?.focus();
 };
 
+/** A dialog opened later is later in the page, and sits above the others. */
+const isTopDialog = (panel: HTMLElement): boolean =>
+  [...document.querySelectorAll('[role="dialog"]')].at(-1) === panel;
+
 /**
  * A modal panel over a dimmed page that keeps the focus inside, and gives it
  * back to whatever had it when the dialog closes. Renders nothing while closed.
@@ -68,8 +72,10 @@ export const Dialog = ({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Tab" && panelRef.current) {
-        trapTab(event, panelRef.current);
+      const panel = panelRef.current;
+
+      if (event.key === "Tab" && panel && isTopDialog(panel)) {
+        trapTab(event, panel);
       }
     };
 
