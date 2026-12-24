@@ -10,7 +10,7 @@ import { CardItem } from "@/features/shared/card-item/CardItem";
 import { TypeSection } from "@/features/shared/type-section/TypeSection";
 import type { ViewMode } from "@/features/shared/view-switch/useViewMode";
 
-interface GroupsProps extends BuilderPanelProps {
+export interface GroupsProps extends BuilderPanelProps {
   groups: SpellbookGroup[];
   summary: SpellbookSummary;
   view: ViewMode;
