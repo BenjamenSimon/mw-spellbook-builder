@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { hasUnsavedDraft } from "@/core/persistence/drafts";
+import { removePlans } from "@/core/persistence/plans";
 import {
   deleteSavedSpellbook,
   type SavedSpellbook,
+  savedSpellbookKey,
   savedSpellbooks,
 } from "@/core/persistence/savedSpellbooks";
 import { builderPath } from "@/core/routing/builderPath";
@@ -105,6 +107,7 @@ const useDeleteChoice = (onDeleted: () => void) => {
 
     deleteSavedSpellbook(mage.id, name);
     stopDeducting(mage.id, name);
+    removePlans(savedSpellbookKey(mage.id, name));
 
     // The spellbook stays, as a draft that no longer comes from a saved one.
     if (spellbook.mageId === mage.id && currentName === name) {

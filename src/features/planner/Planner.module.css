@@ -1,0 +1,81 @@
+.planner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-xs);
+}
+
+.entry {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-sm);
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.cast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.card,
+.number {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+}
+
+.card {
+  flex: 1;
+  min-width: 12em;
+}
+
+.number input {
+  width: 6em;
+}
+
+.card input,
+.card select,
+.number input {
+  padding: var(--space-2xs) var(--space-xs);
+  color: var(--color-text-strong);
+  font: inherit;
+  background: var(--color-bg-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.bind,
+.hint {
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+}
+
+.line {
+  width: 100%;
+  color: var(--color-text-strong);
+}
+
+.line[data-short="true"] {
+  color: var(--color-error);
+}

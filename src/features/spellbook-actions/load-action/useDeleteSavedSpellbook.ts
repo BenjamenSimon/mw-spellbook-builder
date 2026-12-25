@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { deleteSavedSpellbook } from "@/core/persistence/savedSpellbooks";
+import { removePlans } from "@/core/persistence/plans";
+import {
+  deleteSavedSpellbook,
+  savedSpellbookKey,
+} from "@/core/persistence/savedSpellbooks";
 import { stopDeducting } from "@/store/useCollectionStore";
 import { useSpellbookStore } from "@/store/useSpellbookStore";
 
@@ -21,6 +25,7 @@ export const useDeleteSavedSpellbook = (onDeleted: () => void) => {
 
     deleteSavedSpellbook(spellbook.mageId, pendingDelete);
     stopDeducting(spellbook.mageId, pendingDelete);
+    removePlans(savedSpellbookKey(spellbook.mageId, pendingDelete));
 
     // The spellbook stays, as a draft that no longer comes from a saved
     // spellbook.

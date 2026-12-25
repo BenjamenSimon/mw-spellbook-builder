@@ -8,7 +8,8 @@
       "!src/data/collectionData.json",
       "!src/data/provenance.json",
       "!src/data/errata.json",
-      "!src/data/clarifications.json"
+      "!src/data/clarifications.json",
+      "!src/data/plannerStats.json"
     ]
   }
 }

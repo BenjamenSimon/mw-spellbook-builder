@@ -15,6 +15,7 @@ What it adds:
 - **Another mage.** The Other mage button takes a spellbook's cards to another mage, with points worked out again. Cards that mage cannot use are marked and can be removed in one go.
 - **Card images.** Flick through a spellbook as images, grouped by type: the grid view on the Spellbook tab on a phone, or the Card images button in the desktop column.
 - **Print or PDF.** "Print or PDF" in the Share menu lays out the card list and then the card images. Choose "Save as PDF" in the browser's print window.
+- **Move planner.** The Plan tab walks through your opening rounds: mana channels in, you pick two casts, and changes such as a Mana Crystal's channeling carry forward. Openings are kept with the spellbook in your browser.
 - **Card data.** A card shows the sets it appears in and whether it was printed, is a promo, or is only a concept for the unreleased Lost Grimoire Vol. 2. Each mage's Channeling comes from its rulebook or stats card, with a note under the stats card image when the image prints a different number.
 - **Errata and clarifications.** Cards that the official Rules Supplement marks as errata get a marker, and the Supplement's wording shows in their details. Its other clarifications show in a section of their own. Both are built from the Supplement by `scripts/buildErrata.mjs`.
 - **Card details.** A cost breakdown, keyword popups that stack with a back button, a wider card popup in the grid view, and a list of the tokens a spellbook needs.
@@ -88,6 +89,8 @@ Where the module's text disagrees with the card image (a missing attack bar, a m
 The glossary (`src/data/glossary.json`) comes from the Mage Wars Codex: put it at `raw-input/Mage_Wars_Codex.pdf`. The script reads it with `pdftohtml`, from poppler-utils, which tells the terms apart from their definitions by their font.
 
 The mages (`src/data/mages.ts`) are written by hand from each mage's stats card in the module. Each one names two cards, the mage picture for the table and the stats card, and the script extracts both images.
+
+The move planner's life totals, starting mana and reveal costs (`src/data/plannerStats.json`) come from the module: `npx tsx scripts/buildPlannerData.ts`.
 
 Token pictures (`public/tokens/`) are the module's marker images. `npx tsx scripts/buildTokenImages.ts` writes the ones listed in `src/core/stats/tokenPictures.ts`.
 
