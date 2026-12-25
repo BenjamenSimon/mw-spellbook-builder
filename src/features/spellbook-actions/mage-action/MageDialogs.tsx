@@ -92,6 +92,7 @@ export const MageDialogs = ({ onClose }: { onClose: () => void }) => {
       <Dialog
         open={pending === null}
         title="Copy to another mage"
+        className={styles.dialog}
         onClose={onClose}
         closeButton={true}
       >

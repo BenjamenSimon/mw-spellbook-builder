@@ -6,8 +6,14 @@
   border-top: var(--border-divider);
 }
 
+/* Room for a mage's name and its figures on one line. */
+.dialog {
+  --dialog-width: 28rem;
+}
+
 .choice {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-sm);
   width: 100%;
@@ -22,6 +28,7 @@
 }
 
 .facts {
+  margin-left: auto;
   color: var(--color-text-dim);
   font-size: var(--font-size-sm);
 }

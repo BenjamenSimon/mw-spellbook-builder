@@ -45,11 +45,13 @@ const useImportForm = (onImported: () => void) => {
 const OutcomeNote = ({ outcome }: { outcome: ImportOutcome }) => (
   <div role="status" className={styles.outcome}>
     <p>{outcome.message}</p>
-    <ul>
-      {outcome.problems.map((problem) => (
-        <li key={problem}>{problem}</li>
-      ))}
-    </ul>
+    {outcome.problems.length > 0 ? (
+      <ul>
+        {outcome.problems.map((problem) => (
+          <li key={problem}>{problem}</li>
+        ))}
+      </ul>
+    ) : null}
   </div>
 );
 
