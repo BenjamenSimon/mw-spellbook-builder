@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toast } from "@/components/toast/Toast";
 import {
   PICKER_PATH,
+  PLAN_SEGMENT,
   SPELLBOOK_SEGMENT,
   STATS_SEGMENT,
 } from "@/core/routing/builderPath";
@@ -36,6 +37,10 @@ export const App = () => {
             <Route
               path={`:mageSlug/${STATS_SEGMENT}`}
               element={<Builder tab="stats" />}
+            />
+            <Route
+              path={`:mageSlug/${PLAN_SEGMENT}`}
+              element={<Builder tab="plan" />}
             />
             <Route
               path="*"
