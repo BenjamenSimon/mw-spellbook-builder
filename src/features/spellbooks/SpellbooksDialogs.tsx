@@ -85,6 +85,7 @@ export const SpellbooksDialogs = ({
             Switch a spellbook on to take its cards off the copies you own.
           </p>
         ) : null}
+        <ImportSpellbook onImported={spellbooks.refresh} />
         {spellbooks.books.length === 0 ? (
           <p className={styles.empty}>No spellbooks yet.</p>
         ) : null}
@@ -96,7 +97,6 @@ export const SpellbooksDialogs = ({
             onDelete={spellbooks.requestDelete}
           />
         ))}
-        <ImportSpellbook onImported={spellbooks.refresh} />
       </Dialog>
       <ConfirmDialog
         open={spellbooks.pendingLoad !== null}

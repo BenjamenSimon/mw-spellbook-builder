@@ -65,8 +65,15 @@
   border-radius: var(--radius-sm);
 }
 
-.bind,
 .hint {
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+}
+
+.bind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
   color: var(--color-text-dim);
   font-size: var(--font-size-sm);
 }
