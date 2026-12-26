@@ -6,12 +6,9 @@ import type { Mage, School, Training } from "@/core/rules/types";
 // are left out.
 //
 // Channeling is not taken from the module, whose stats cards all print 10. It
-// is what the official rulebooks give each mage (Beastmaster, Druid,
-// Necromancer, Forcemaster, Warlord, Adramelech Warlock, Anvil Throne Warlord)
-// and what the Card Stats sheet of the spreadsheet gives the rest, which agrees
-// with every rulebook figure. The planned Lost Grimoire Vol. 2 mages use the
-// playtest figures; the Salenia Forcemaster has none, so it takes the
-// Forcemaster's.
+// comes from the official rulebooks, and from the Card Stats sheet of the
+// spreadsheet where no rulebook states it. mageStats.json records the source
+// mage by mage, with the printing and Life.
 
 const ARENA_BUDGET = 120;
 const HIGH_CHANNELING = 10;

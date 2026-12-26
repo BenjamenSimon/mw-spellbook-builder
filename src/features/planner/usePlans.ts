@@ -2,18 +2,17 @@ import { useState } from "react";
 import { type Plans, readPlans, writePlans } from "@/core/persistence/plans";
 import { emptyRound, type Opening } from "@/core/planner/opening";
 import type { Mage } from "@/core/rules/types";
-import { mageStartFor } from "@/data/plannerStats";
+import { mageStatsFor } from "@/data/mageStats";
 
-const startOpening = (mage: Mage): Opening => {
-  const start = mageStartFor(mage.id);
+/** Every Arena mage starts with this much mana (rulebook, setup). */
+const ARENA_START_MANA = 10;
 
-  return {
-    mana: start?.startMana ?? 0,
-    channeling: mage.channeling,
-    life: start?.life ?? 0,
-    rounds: [emptyRound(1)],
-  };
-};
+const startOpening = (mage: Mage): Opening => ({
+  mana: ARENA_START_MANA,
+  channeling: mage.channeling,
+  life: mageStatsFor(mage.id)?.life ?? 0,
+  rounds: [emptyRound(1)],
+});
 
 /** The opening being worked on and the saved ones, kept in the browser. */
 export const usePlans = (storageKey: string, mage: Mage) => {

@@ -1,0 +1,94 @@
+{
+  "wizard": {
+    "life": 32,
+    "printing": "Core Set, 1st edition 3rd printing",
+    "source": "Card list"
+  },
+  "sistarran-wizard": {
+    "life": 32,
+    "printing": "Lost Grimoire Vol. 2 playtest",
+    "source": "Card list"
+  },
+  "warlock": {
+    "life": 38,
+    "printing": "Core Set, 1st edition 3rd printing",
+    "source": "Card list"
+  },
+  "adramelech-warlock": {
+    "life": 33,
+    "printing": "Forged in Fire",
+    "source": "Forged in Fire rulebook"
+  },
+  "beastmaster": {
+    "life": 36,
+    "printing": "Core Set, 1st edition 3rd printing",
+    "source": "Channeling: Arena rulebook and a printed card. Life: card list"
+  },
+  "johktari-beastmaster": {
+    "life": 34,
+    "printing": "Conquest of Kumanjaro",
+    "source": "Card list"
+  },
+  "priestess": {
+    "life": 32,
+    "printing": "Core Set, 1st edition 3rd printing",
+    "source": "Card list"
+  },
+  "priest": {
+    "life": 34,
+    "printing": "Conquest of Kumanjaro",
+    "source": "Card list"
+  },
+  "druid": {
+    "life": 30,
+    "printing": "Druid vs. Necromancer",
+    "source": "Druid vs. Necromancer rulebook"
+  },
+  "necromancer": {
+    "life": 32,
+    "printing": "Druid vs. Necromancer",
+    "source": "Druid vs. Necromancer rulebook"
+  },
+  "forcemaster": {
+    "life": 32,
+    "printing": "Forcemaster vs. Warlord, latest printing",
+    "source": "Forcemaster vs. Warlord rulebook"
+  },
+  "salenia-forcemaster": {
+    "life": 32,
+    "printing": "Lost Grimoire Vol. 2 playtest",
+    "source": "Card list",
+    "cardLife": 34
+  },
+  "warlord": {
+    "life": 36,
+    "printing": "Forcemaster vs. Warlord, latest printing",
+    "source": "Forcemaster vs. Warlord rulebook"
+  },
+  "anvil-throne-warlord": {
+    "life": 34,
+    "printing": "Forged in Fire",
+    "source": "Forged in Fire rulebook"
+  },
+  "siren": {
+    "life": 30,
+    "printing": "Paladin vs. Siren",
+    "source": "Paladin vs. Siren rulebook",
+    "cardLife": 32
+  },
+  "paladin": {
+    "life": 36,
+    "printing": "Paladin vs. Siren",
+    "source": "Paladin vs. Siren rulebook"
+  },
+  "elementalist": {
+    "life": 32,
+    "printing": "Lost Grimoire Vol. 2 playtest",
+    "source": "Card list"
+  },
+  "monk": {
+    "life": 35,
+    "printing": "Lost Grimoire Vol. 2 playtest",
+    "source": "Card list"
+  }
+}
