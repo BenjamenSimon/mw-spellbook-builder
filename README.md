@@ -90,7 +90,7 @@ The glossary (`src/data/glossary.json`) comes from the Mage Wars Codex: put it a
 
 The mages (`src/data/mages.ts`) are written by hand from each mage's stats card in the module. Each one names two cards, the mage picture for the table and the stats card, and the script extracts both images.
 
-The move planner's life totals, starting mana and reveal costs (`src/data/plannerStats.json`) come from the module: `npx tsx scripts/buildPlannerData.ts`.
+The move planner's enchantment reveal costs (`src/data/plannerStats.json`) come from the module: `npx tsx scripts/buildPlannerData.ts`. Each mage's Life, printing and stat source are in `src/data/mageStats.json`.
 
 Token pictures (`public/tokens/`) are the module's marker images. `npx tsx scripts/buildTokenImages.ts` writes the ones listed in `src/core/stats/tokenPictures.ts`.
 

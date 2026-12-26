@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { mageStartFor } from "@/data/plannerStats";
 import {
   catalogCard,
   resetSpellbookStore,
@@ -12,7 +11,7 @@ const spellbook = {
   mageId: "wizard",
   counts: { [catalogCard("Harmonize").id]: 1 },
 };
-const START = mageStartFor("wizard")?.startMana ?? 0;
+const START = 10;
 const ON_CRYSTAL = 4;
 const ON_MAGE = 6;
 

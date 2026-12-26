@@ -1,24 +1,4 @@
 {
-  "mages": {
-    "wizard": {"life":32,"startMana":10},
-    "sistarran-wizard": {"life":32,"startMana":10},
-    "warlock": {"life":38,"startMana":10},
-    "adramelech-warlock": {"life":33,"startMana":10},
-    "beastmaster": {"life":36,"startMana":10},
-    "johktari-beastmaster": {"life":34,"startMana":10},
-    "priestess": {"life":32,"startMana":10},
-    "priest": {"life":34,"startMana":10},
-    "druid": {"life":30,"startMana":10},
-    "necromancer": {"life":32,"startMana":10},
-    "forcemaster": {"life":32,"startMana":10},
-    "salenia-forcemaster": {"life":34,"startMana":10},
-    "warlord": {"life":36,"startMana":10},
-    "anvil-throne-warlord": {"life":34,"startMana":10},
-    "siren": {"life":32,"startMana":10},
-    "paladin": {"life":36,"startMana":10},
-    "elementalist": {"life":32,"startMana":10},
-    "monk": {"life":35,"startMana":10}
-  },
   "reveals": {
     "fe74477b-1858-42a7-a5de-739f965944c3": 1,
     "9527b6ab-5931-40ec-99ac-bb0d03c3bce6": 3,
