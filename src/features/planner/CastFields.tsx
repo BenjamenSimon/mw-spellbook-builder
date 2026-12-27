@@ -4,6 +4,7 @@ import {
   channelingGain,
   mageBind,
   printedCost,
+  startsOnMage,
 } from "@/core/planner/opening";
 import type { Card } from "@/core/rules/types";
 import { cardsById } from "@/data/catalog";
@@ -34,10 +35,13 @@ export const CastFields = ({
 
   const choose = (cardId: string) => {
     const next = cardsById.get(cardId);
-    const cost = next ? (costOf(next) ?? 0) : 0;
-    const gain = channelingGain(next) - channelingGain(card);
+    const onMage = startsOnMage(next);
+    const base = next ? (costOf(next) ?? 0) : 0;
+    const cost = onMage && next ? base + mageBind(next) : base;
+    const gain =
+      channelingGain(next, onMage) - channelingGain(card, cast.onMage);
 
-    onChange({ cardId: next?.id ?? null, cost, onMage: false }, gain);
+    onChange({ cardId: next?.id ?? null, cost, onMage }, gain);
   };
 
   return (
@@ -73,7 +77,10 @@ export const CastFields = ({
             onChange={(event) => {
               const onMage = event.target.checked;
               const cost = cast.cost + (onMage ? bind : -bind);
-              onChange({ ...cast, onMage, cost }, 0);
+              const gain =
+                channelingGain(card, onMage) -
+                channelingGain(card, cast.onMage);
+              onChange({ ...cast, onMage, cost }, gain);
             }}
           />
           On a mage (+{bind})

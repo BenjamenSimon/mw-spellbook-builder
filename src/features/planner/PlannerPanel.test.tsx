@@ -12,7 +12,7 @@ const spellbook = {
   counts: { [catalogCard("Harmonize").id]: 1 },
 };
 const START = 10;
-const ON_CRYSTAL = 4;
+const OFF_MAGE = 4;
 const ON_MAGE = 6;
 
 beforeEach(() => {
@@ -28,12 +28,13 @@ describe("the move planner", () => {
     const left = START + wizard.channeling;
 
     await userEvent.selectOptions(screen.getByLabelText("Cast 1"), "Harmonize");
+    // Harmonize starts on your mage, the only place its +1 is yours.
     expect(screen.getByText(/Ends with/)).toHaveTextContent(
-      `Ends with ${left - ON_CRYSTAL} mana, ${wizard.channeling + 1} channeling`,
+      `Ends with ${left - ON_MAGE} mana, ${wizard.channeling + 1} channeling`,
     );
     await userEvent.click(screen.getByLabelText("On a mage (+2)"));
     expect(screen.getByText(/Ends with/)).toHaveTextContent(
-      `Ends with ${left - ON_MAGE} mana`,
+      `Ends with ${left - OFF_MAGE} mana, ${wizard.channeling} channeling`,
     );
 
     await userEvent.type(screen.getByLabelText("Opening name"), "Crystal");

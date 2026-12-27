@@ -1,11 +1,45 @@
+import { useState } from "react";
+import { Dialog } from "@/components/dialog/Dialog";
 import type { Card, Spellbook } from "@/core/rules/types";
-import { tokenPictures } from "@/core/stats/tokenPictures";
+import { type TokenPicture, tokenPictures } from "@/core/stats/tokenPictures";
 import { tokensNeeded } from "@/core/stats/tokens";
 import { cardsById } from "@/data/catalog";
 import styles from "./TokenTracker.module.css";
 
 /** The counters every game needs, whatever the spellbook holds. */
 const ALWAYS_NEEDED = ["Mana", "Damage"] as const;
+
+/** A token's picture, which opens large when pressed. */
+const TokenZoom = ({ picture }: { picture: TokenPicture }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.zoom}
+        aria-label={`Enlarge ${picture.name}`}
+        title={picture.name}
+        onClick={() => setOpen(true)}
+      >
+        <img className={styles.picture} src={picture.src} alt="" />
+      </button>
+      <Dialog
+        open={open}
+        title={picture.name}
+        onClose={() => setOpen(false)}
+        closeButton={true}
+        className={styles.dialog}
+      >
+        <img
+          className={styles.large}
+          src={picture.src}
+          alt={`${picture.name} token`}
+        />
+      </Dialog>
+    </>
+  );
+};
 
 interface TokenListProps {
   label: string;
@@ -28,8 +62,8 @@ const TokenList = ({ label, tokens, always = false, none }: TokenListProps) => {
         <ul className={styles.list}>
           {tokens.map((token) => (
             <li key={token} className={styles.token} data-always={always}>
-              {tokenPictures(token).map((src) => (
-                <img key={src} className={styles.picture} src={src} alt="" />
+              {tokenPictures(token).map((picture) => (
+                <TokenZoom key={picture.src} picture={picture} />
               ))}
               {token}
             </li>

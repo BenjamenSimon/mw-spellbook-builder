@@ -13,7 +13,8 @@ import { PICTURED_TOKENS, tokenFile } from "../src/core/stats/tokenPictures";
 
 const MODULE_PATH = path.join("raw-input", "mage-wars-3.1.4.1.nupkg");
 const PUBLIC_DIR = "public";
-const SIZE = 96;
+// Large enough to enlarge on screen; a smaller original keeps its size.
+const SIZE = 600;
 const QUALITY = 80;
 const MARKER_TAG = /<marker\s[^>]*>/g;
 const NAME = /name="([^"]*)"/;

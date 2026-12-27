@@ -40,13 +40,23 @@ const PLAIN_COST = /^\d+$/;
 const SPLIT_COST = /^(\d+)\+(\d+)$/;
 const MAGEBIND = /^Magebind \+(\d+)$/;
 
-/** Cards whose text gives their caster's side +1 channeling. */
+/** Cards whose text can give the player's mage +1 channeling. */
 const CHANNELING_CARDS = new Set([
   "Harmonize",
   "Mana Crystal",
   "Mana Flower",
   "Moonglow Amulet",
 ]);
+
+/**
+ * Harmonize raises whatever it is on, so its +1 is the mage's only when cast on
+ * the mage. It cannot go on a Mana Crystal or Mana Flower (Supplement, p. 35).
+ */
+const ON_MAGE_CARD = "Harmonize";
+
+/** Whether a cast of the card starts on the mage. */
+export const startsOnMage = (card: Card | undefined): boolean =>
+  card?.name === ON_MAGE_CARD;
 
 export const emptyCast = (): Cast => ({
   cardId: null,
@@ -111,5 +121,13 @@ export const mageBind = (card: Card): number => {
   return Number(bind?.match(MAGEBIND)?.[1] ?? 0);
 };
 
-export const channelingGain = (card: Card | undefined): number =>
-  card && CHANNELING_CARDS.has(card.name) ? 1 : 0;
+export const channelingGain = (
+  card: Card | undefined,
+  onMage: boolean,
+): number => {
+  if (!(card && CHANNELING_CARDS.has(card.name))) {
+    return 0;
+  }
+
+  return card.name === ON_MAGE_CARD && !onMage ? 0 : 1;
+};

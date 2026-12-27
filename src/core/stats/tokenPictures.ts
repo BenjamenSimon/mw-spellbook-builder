@@ -57,8 +57,14 @@ const PICTURED = new Set(PICTURED_TOKENS);
 export const tokenFile = (name: string): string =>
   `/tokens/${name.toLowerCase().replace(NOT_LETTERS, "-")}.webp`;
 
+export interface TokenPicture {
+  /** The marker pictured: the token's name, or one of the five runes. */
+  name: string;
+  src: string;
+}
+
 /** The pictures to show beside a token's name: none, one, or the five runes. */
-export const tokenPictures = (name: string): string[] =>
+export const tokenPictures = (name: string): TokenPicture[] =>
   (name === "Rune" ? RUNES : [name])
     .filter((marker) => PICTURED.has(marker))
-    .map(tokenFile);
+    .map((marker) => ({ name: marker, src: tokenFile(marker) }));
