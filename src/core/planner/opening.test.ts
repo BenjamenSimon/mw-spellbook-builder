@@ -1,6 +1,7 @@
 import { cardsById } from "@/data/catalog";
 import { revealCostFor } from "@/data/plannerStats";
 import {
+  channelingGain,
   emptyRound,
   mageBind,
   type Opening,
@@ -55,5 +56,7 @@ describe("an opening", () => {
     const cost = printedCost(harmonize, revealCostFor(harmonize.id));
     expect(cost).toBe(HARMONIZE_COST);
     expect(mageBind(harmonize)).toBe(HARMONIZE_BIND);
+    expect(channelingGain(harmonize, true)).toBe(1);
+    expect(channelingGain(harmonize, false)).toBe(0);
   });
 });
