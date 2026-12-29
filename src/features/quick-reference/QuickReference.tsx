@@ -18,6 +18,7 @@ import {
 import { ResultList } from "./result-list/ResultList";
 import { SearchField } from "./search-field/SearchField";
 import { letterGroups, sortedGlossary } from "./sortedGlossary";
+import { SpellbookRules } from "./spellbook-rules/SpellbookRules";
 import { useModalFocus } from "./useModalFocus";
 import { useReferenceQuery } from "./useReferenceQuery";
 import { useTermJump } from "./useTermJump";
@@ -25,9 +26,9 @@ import { useTermJump } from "./useTermJump";
 const TITLE = "Quick reference";
 
 /**
- * Every glossary term on a full screen layer over the screen the player was on.
- * Focus starts on the title rather than the search, so the phone keyboard does
- * not cover the list.
+ * The spellbook building rules and every glossary term, on a full screen layer
+ * over the screen the player was on. Focus starts on the title rather than the
+ * search, so the phone keyboard does not cover the list.
  */
 export const QuickReference = () => {
   const { close } = useReferenceRoute();
@@ -84,6 +85,7 @@ export const QuickReference = () => {
             status={statusText(sortedGlossary.length, hasQuery, matches)}
           />
         </div>
+        {hasQuery ? null : <SpellbookRules />}
         {hasQuery ? null : (
           <LetterGrid letters={LETTERS} onJump={scroll.jumpToLetter} />
         )}
