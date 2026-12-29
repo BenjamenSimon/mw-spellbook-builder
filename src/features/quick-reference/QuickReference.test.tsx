@@ -504,3 +504,25 @@ describe("QuickReference bulleted definitions", () => {
     ).toHaveProperty("tagName", "MARK");
   });
 });
+
+describe("QuickReference spellbook rules", () => {
+  it("offers the building rules until a search starts", async () => {
+    renderAt("/wizard");
+
+    await openReference();
+
+    const dialog = openDialog();
+
+    expect(
+      within(dialog).getByText("Building a spellbook"),
+    ).toBeInTheDocument();
+
+    await userEvent.type(within(dialog).getByLabelText(SEARCH_LABEL), "burn");
+
+    await waitFor(() => {
+      expect(
+        within(dialog).queryByText("Building a spellbook"),
+      ).not.toBeInTheDocument();
+    });
+  });
+});
