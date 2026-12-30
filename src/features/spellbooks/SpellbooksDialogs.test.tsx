@@ -166,12 +166,12 @@ describe("Spellbooks dialog deductions", () => {
     await userEvent.click(toggle);
 
     expect(toggle).toBeChecked();
-    expect(useCollectionStore.getState().isDeducted(TOURNEY_KEY)).toBe(true);
+    expect(useCollectionStore.getState().deducted[TOURNEY_KEY]).toBeDefined();
 
     await userEvent.click(toggle);
 
     expect(toggle).not.toBeChecked();
-    expect(useCollectionStore.getState().isDeducted(TOURNEY_KEY)).toBe(false);
+    expect(useCollectionStore.getState().deducted[TOURNEY_KEY]).toBeUndefined();
   });
 
   it("has no switches while no Collection is set up", async () => {
@@ -199,7 +199,7 @@ describe("Spellbooks dialog deductions", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(savedSpellbooks("wizard")).toEqual([]);
-    expect(useCollectionStore.getState().isDeducted(TOURNEY_KEY)).toBe(false);
+    expect(useCollectionStore.getState().deducted[TOURNEY_KEY]).toBeUndefined();
     expect(useCollectionStore.getState().deductedFlat).toEqual({});
     expect(
       screen.queryByRole("button", { name: /^Tourney/ }),

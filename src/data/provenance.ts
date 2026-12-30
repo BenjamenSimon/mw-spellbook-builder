@@ -1,7 +1,7 @@
 import type { CardStatus } from "@/core/rules/types";
 import rawData from "./provenance.json";
 
-/** How a promo card relates to the printed sets (issue #4). */
+/** How a promo card relates to the printed sets. */
 export type PromoCategory = "exclusive" | "reprint";
 
 /** What a promo card is, and which promo packs held it. */

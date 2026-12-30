@@ -96,26 +96,23 @@ const ownsNoProductOf = (cardId: string, productCopies: number[]): boolean => {
 };
 
 /**
- * How many physical copies of a card the user has available, accounting for
- * collection settings and spellbooks deducted from the global count.
- * Returns null when that cannot be known: the card has no copy counts and the
- * user owns a product it appears in, or nothing places it in a product.
+ * How many physical copies of a card the user's products hold, before any
+ * spellbook takes some. Returns null when that cannot be known: the card has no
+ * copy counts and the user owns a product it appears in, or nothing places it
+ * in a product.
  */
 export const ownedCopies = (
   cardId: string,
   productCopies: number[],
-  deductedFlat: Record<string, number> = {},
 ): number | null => {
   const counts = cardCopyCounts[cardId.toLowerCase()];
   if (!counts) {
     return ownsNoProductOf(cardId, productCopies) ? 0 : null;
   }
-  const owned = counts.reduce(
+  return counts.reduce(
     (sum, cardCount, i) => sum + cardCount * (productCopies[i] ?? 0),
     0,
   );
-  const deducted = deductedFlat[cardId] ?? 0;
-  return Math.max(0, owned - deducted);
 };
 
 /** Whether any product has been configured (at least one copy count > 0). */
@@ -140,7 +137,6 @@ interface CollectionState {
   toggleDeduct: (key: string, counts: Record<string, number>) => void;
   /** Updates a switched-on spellbook's counts; with null, switches it off. */
   refreshDeducted: (key: string, counts: Counts | null) => void;
-  isDeducted: (key: string) => boolean;
   reset: () => void;
 }
 
@@ -170,8 +166,6 @@ export const useCollectionStore = create<CollectionState>()((set, get) => {
         set(deductionState(withDeduction(current, key, counts)));
       }
     },
-
-    isDeducted: (key) => Boolean(get().deducted[key]),
 
     reset: () => {
       const zeros = new Array<number>(PRODUCTS.length).fill(0);

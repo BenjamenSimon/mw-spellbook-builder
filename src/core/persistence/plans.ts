@@ -1,7 +1,7 @@
 import { isIdleRound, type Opening } from "@/core/planner/opening";
 import { readStoredJson, writeStored } from "./storage";
 
-export const PLANS_KEY = "mw-spellbook-builder:plans";
+const PLANS_KEY = "mw-spellbook-builder:plans";
 
 export interface Plans {
   /** The opening being worked on; null before any change. */

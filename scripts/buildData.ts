@@ -342,7 +342,7 @@ const main = async (): Promise<void> => {
     new Set([...cards.map((card) => card.id), ...mageCardIds]),
   );
 
-  // The hand-added cards' pictures were converted outside this script (#28).
+  // The hand-added cards' pictures were converted outside this script.
   const removed = await removeStaleImages(
     new Set([...withImage.keys(), ...addedCards.map((card) => card.id)]),
   );
