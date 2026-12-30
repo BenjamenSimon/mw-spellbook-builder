@@ -1,11 +1,10 @@
 /**
  * Builds src/data/errata.json and src/data/clarifications.json: which cards
  * have errata and what Arcane Wonders' official Rules and Codex Supplement
- * says about each (issues #7, #14), and the rest of its notes on cards, the
- * clarifications (issue #25).
+ * says about each, and the rest of its notes on cards, the clarifications.
  *
  * Usage:
- *   node scripts/buildErrata.mjs [path-to-pdf] [--list] [--shape]
+ *   npx tsx scripts/buildErrata.ts [path-to-pdf] [--list] [--shape]
  *
  * The PDF is the "Mage Wars Official Rules and Codex Supplement", December
  * 2016:
@@ -32,8 +31,9 @@
  * --shape  also shows how each kept entry was split into paragraphs.
  */
 
-import { execFileSync } from "child_process";
-import { readFileSync, writeFileSync } from "fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import type { Card } from "@/core/rules/types";
 
 const PDF_URL =
   "https://www.arcanewonders.com/wp-content/uploads/2021/05/Mage_Wars_Rules_Supplement.pdf";
@@ -47,6 +47,26 @@ const SECTION_HEADING = "SPELLS: Clarifications and Errata";
 const OUTPUT = "src/data/errata.json";
 const CLARIFICATIONS_OUTPUT = "src/data/clarifications.json";
 
+/** One card's entry in the Supplement, as printed lines. */
+interface Entry {
+  name: string;
+  page: number;
+  lines: string[];
+}
+
+interface Note {
+  page: number;
+  paragraphs: string[];
+}
+
+/** By card id (OCTGN GUID). */
+type Notes = Record<string, Note[]>;
+
+/** Room for the whole PDF as text. */
+const MAX_TEXT_BYTES = 67_108_864;
+/** How much of each paragraph --shape shows. */
+const PREVIEW_LENGTH = 12;
+
 /** Words the PDF's text layer runs together where the type changes. */
 const RUN_TOGETHER = [
   ["Restrainedand", "Restrained and"],
@@ -57,7 +77,7 @@ const RUN_TOGETHER = [
 
 /** A line shorter than this share of the longest line ends its paragraph. */
 const SHORT_LINE = 0.85;
-const SENTENCE_END = /[.!?:"”)\]]$/;
+const SENTENCE_END = /[.!?:")\]]$/;
 const BULLET = /^[\uFFFD•]/;
 const READS_LIKE_ERRATA =
   /current text|has been updated|updated to|now reads?|now has|now gains?|added the|changed to/i;
@@ -107,8 +127,8 @@ const UNHIGHLIGHTED_ENTRIES = [{ name: "Rouse the Beast", page: 42 }];
 
 /**
  * Entries left out because they describe a different effect from the card's
- * own text (issue #25). Found by scoring each entry's words against the card's,
- * then checked by eye; the likely cause is an entry for an older printing.
+ * own text. Found by scoring each entry's words against the card's, then checked
+ * by eye; the likely cause is an entry for an older printing.
  */
 const DISCARDED = [
   {
@@ -118,12 +138,12 @@ const DISCARDED = [
   },
 ];
 
-const isErrata = (entry) =>
+const isErrata = (entry: Entry): boolean =>
   HIGHLIGHTED.includes(entry.name) &&
   !UNHIGHLIGHTED_ENTRIES.some(
     ({ name, page }) => name === entry.name && page === entry.page,
   );
-const isDiscarded = (entry) =>
+const isDiscarded = (entry: Entry): boolean =>
   DISCARDED.some(({ name }) => name === entry.name);
 
 const args = process.argv.slice(2);
@@ -131,13 +151,16 @@ const listAll = args.includes("--list");
 const showShape = args.includes("--shape");
 const pdfPath = args.find((arg) => !arg.startsWith("--")) ?? DEFAULT_PDF;
 
-const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
-const key = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+const report = (line: string) => process.stdout.write(`${line}\n`);
+const readJson = <T>(path: string): T =>
+  JSON.parse(readFileSync(path, "utf8")) as T;
+const key = (text: string): string =>
+  text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-const rawCards = readJson("src/data/cards.json");
-const cards = Array.isArray(rawCards) ? rawCards : rawCards.cards;
+const cards = readJson<Card[]>("src/data/cards.json");
 const sheetIds = new Set(
-  readJson("src/data/collectionData.json").sheetErrataCardIds,
+  readJson<{ sheetErrataCardIds: string[] }>("src/data/collectionData.json")
+    .sheetErrataCardIds,
 );
 const flagged = cards.filter((card) => HIGHLIGHTED.includes(card.name));
 const nameOfKey = new Map(cards.map((card) => [key(card.name), card.name]));
@@ -151,10 +174,18 @@ for (const name of HIGHLIGHTED) {
   }
 }
 
-const pages = execFileSync("pdftotext", ["-layout", pdfPath, "-"], {
-  encoding: "utf8",
-  maxBuffer: 64 * 1024 * 1024,
-}).split("\f");
+// Poppler releases differ in how they give quotes and dashes, so the text is
+// asked for as UTF-8 and brought to the plain ones: the output is then the same
+// on every machine.
+const pages = execFileSync(
+  "pdftotext",
+  ["-layout", "-enc", "UTF-8", pdfPath, "-"],
+  { encoding: "utf8", maxBuffer: MAX_TEXT_BYTES },
+)
+  .replace(/[‘’]/g, "'")
+  .replace(/[“”]/g, '"')
+  .replace(/[–—]/g, "-")
+  .split("\f");
 const firstPage = pages.findIndex((page) => page.includes(SECTION_HEADING));
 
 if (firstPage === -1) {
@@ -163,12 +194,12 @@ if (firstPage === -1) {
 
 // Every entry of the section: { name, page, lines }. A line that is only a
 // card's name, perhaps followed by its product in brackets, starts an entry.
-const entries = [];
+const entries: Entry[] = [];
 let widest = 0;
-let current = null;
+let current: Entry | null = null;
 
 for (let index = firstPage; index < pages.length; index++) {
-  for (const raw of pages[index].split("\n")) {
+  for (const raw of (pages[index] ?? "").split("\n")) {
     const line = raw.trim();
 
     if (line === "" || /^\d+$/.test(line) || line.startsWith("SPELLS: Clar")) {
@@ -178,7 +209,7 @@ for (let index = firstPage; index < pages.length; index++) {
     widest = Math.max(widest, line.length);
 
     const bracketed = line.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
-    const title = bracketed ? bracketed[1] : line;
+    const title = bracketed?.[1] ?? line;
     const name = nameOfKey.get(key(title));
 
     if (name && !/[.,;:!?]$/.test(title)) {
@@ -190,7 +221,7 @@ for (let index = firstPage; index < pages.length; index++) {
   }
 }
 
-const tidy = (paragraph) =>
+const tidy = (paragraph: string): string =>
   RUN_TOGETHER.reduce(
     (result, [wrong, right]) => result.replaceAll(wrong, right),
     paragraph,
@@ -198,8 +229,8 @@ const tidy = (paragraph) =>
 
 // The text has one line per printed line. A line that ends a sentence and
 // falls short of the full width ends its paragraph; a bullet starts one.
-const paragraphsOf = (lines) => {
-  const paragraphs = [];
+const paragraphsOf = (lines: string[]): string[] => {
+  const paragraphs: string[] = [];
   let open = false;
 
   for (const raw of lines) {
@@ -208,9 +239,10 @@ const paragraphsOf = (lines) => {
 
     if (open && !bullet) {
       const last = paragraphs.length - 1;
-      const hyphenated = /[A-Za-z]-$/.test(paragraphs[last]);
+      const before = paragraphs[last] ?? "";
+      const hyphenated = /[A-Za-z]-$/.test(before);
 
-      paragraphs[last] += hyphenated ? line : ` ${line}`;
+      paragraphs[last] = before + (hyphenated ? line : ` ${line}`);
     } else {
       paragraphs.push(line);
     }
@@ -227,8 +259,8 @@ for (const { name } of DISCARDED) {
   }
 }
 
-const notes = {};
-const without = [];
+const notes: Notes = {};
+const without: string[] = [];
 const errataEntries = entries.filter(isErrata);
 
 for (const card of [...flagged].sort((a, b) => a.name.localeCompare(b.name))) {
@@ -239,18 +271,22 @@ for (const card of [...flagged].sort((a, b) => a.name.localeCompare(b.name))) {
     continue;
   }
 
-  notes[card.id.toLowerCase()] = found.map((entry) => ({
+  const written = found.map((entry) => ({
     page: entry.page,
     paragraphs: paragraphsOf(entry.lines),
   }));
+  notes[card.id.toLowerCase()] = written;
 
   if (showShape) {
-    for (const note of notes[card.id.toLowerCase()]) {
+    for (const note of written) {
       const shape = note.paragraphs
-        .map((paragraph) => `${paragraph.length}:${paragraph.slice(0, 12)}`)
+        .map(
+          (paragraph) =>
+            `${paragraph.length}:${paragraph.slice(0, PREVIEW_LENGTH)}`,
+        )
         .join(" | ");
 
-      console.log(`${card.name} p${note.page}: ${shape}`);
+      report(`${card.name} p${note.page}: ${shape}`);
     }
   }
 }
@@ -261,7 +297,7 @@ const clarified = entries.filter(
   (entry) => !isErrata(entry) && !isDiscarded(entry),
 );
 const clarifiedNames = new Set(clarified.map((entry) => entry.name));
-const clarifications = {};
+const clarifications: Notes = {};
 
 for (const card of cards
   .filter((candidate) => clarifiedNames.has(candidate.name))
@@ -275,7 +311,7 @@ for (const card of cards
 }
 
 // One card per line, so a change to the wording shows up in a diff.
-const writeNotes = (path, wording) => {
+const writeNotes = (path: string, wording: Notes) => {
   const rows = Object.entries(wording).map(
     ([id, list]) => `    ${JSON.stringify(id)}: ${JSON.stringify(list)}`,
   );
@@ -295,7 +331,8 @@ const sheetNames = new Set(
     .filter((card) => sheetIds.has(card.id.toLowerCase()))
     .map((card) => card.name),
 );
-const listed = (names) => [...names].sort().join(", ") || "none";
+const listed = (names: string[]): string =>
+  [...names].sort().join(", ") || "none";
 const sheetOnly = [...sheetNames].filter((name) => !flaggedNames.has(name));
 const highlightedOnly = [...flaggedNames].filter(
   (name) => !sheetNames.has(name),
@@ -313,29 +350,27 @@ const lookalikes = [
 ];
 
 if (listAll) {
-  console.log(
-    entries.map((entry) => `p${entry.page} ${entry.name}`).join(" | "),
-  );
+  report(entries.map((entry) => `p${entry.page} ${entry.name}`).join(" | "));
 }
 
-console.log(`Entries in the section: ${entries.length}`);
-console.log(
+report(`Entries in the section: ${entries.length}`);
+report(
   `Highlighted cards with wording: ${Object.keys(notes).length} of ${flagged.length}`,
 );
-console.log(
+report(
   `Highlighted, but no entry in the Supplement: ${without.join(", ") || "none"}`,
 );
-console.log(`Flagged by the spreadsheet, not highlighted: ${listed(sheetOnly)}`);
-console.log(
+report(`Flagged by the spreadsheet, not highlighted: ${listed(sheetOnly)}`);
+report(
   `Highlighted, not flagged by the spreadsheet: ${listed(highlightedOnly)}`,
 );
-console.log(
+report(
   `Entries that read like errata but are not highlighted: ${lookalikes.join("; ") || "none"}`,
 );
-console.log(
+report(
   `Clarifications: ${clarified.length} entries on ${Object.keys(clarifications).length} cards`,
 );
-console.log(
+report(
   `Discarded as a different effect: ${DISCARDED.map(({ name, reason }) => `${name} (${reason})`).join("; ") || "none"}`,
 );
-console.log(`Wrote ${OUTPUT} and ${CLARIFICATIONS_OUTPUT}`);
+report(`Wrote ${OUTPUT} and ${CLARIFICATIONS_OUTPUT}`);

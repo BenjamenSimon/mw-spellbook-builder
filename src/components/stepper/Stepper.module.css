@@ -14,10 +14,6 @@
   line-height: var(--leading-solid);
 }
 
-.step:hover:not(:disabled, [aria-disabled="true"]) {
-  border-color: var(--color-border-hover);
-}
-
 .step:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -28,6 +24,10 @@
   color: var(--color-disabled);
   border-color: var(--color-border-disabled);
   cursor: not-allowed;
+}
+
+.step:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--color-border-hover);
 }
 
 .value {

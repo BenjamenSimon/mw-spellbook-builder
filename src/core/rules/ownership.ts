@@ -60,7 +60,7 @@ export const ownedBreakdown = (ownership: Ownership): string => {
  * Whether the open spellbook counts once when it is also switched on to
  * deduct. It is off: the open spellbook counts again, so a spellbook loaded as
  * the baseline for a new version still holds its copies back while the new
- * version takes its own (Ben, 21 December 2026). Turn it on to count the open
+ * version takes its own. Turn it on to count the open
  * spellbook once instead, which suits editing a deducting spellbook in place.
  */
 export const OPEN_SPELLBOOK_COUNTS_ONCE = false;

@@ -1,6 +1,6 @@
 /**
  * Writes public/tokens/*.webp from the marker pictures in the OCTGN module, for
- * the tokens listed in src/core/stats/tokenPictures.ts (issue #15). It needs the
+ * the tokens listed in src/core/stats/tokenPictures.ts. It needs the
  * module that `npm run data` downloads into raw-input/.
  *
  * Usage: npx tsx scripts/buildTokenImages.ts

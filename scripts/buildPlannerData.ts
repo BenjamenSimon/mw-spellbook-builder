@@ -1,5 +1,5 @@
 /**
- * Writes src/data/plannerStats.json for the move planner (issue #19) from the
+ * Writes src/data/plannerStats.json for the move planner from the
  * OCTGN module: each enchantment's reveal cost. It needs the module that
  * `npm run data` downloads into raw-input/.
  *
