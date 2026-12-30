@@ -1,0 +1,6 @@
+/* Wide enough for several card images across. */
+.dialog[role="dialog"] {
+  --dialog-width: 64rem;
+
+  max-width: 100%;
+}

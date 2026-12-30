@@ -1,7 +1,8 @@
 import { useId } from "react";
 import { mageImage } from "@/core/catalog/mageImage";
-import type { Mage } from "@/core/rules/types";
+import type { CardStatus, Mage } from "@/core/rules/types";
 import type { MageBadge } from "@/core/text/mageBadge";
+import { StatusBadge } from "@/features/shared/card-item/StatusBadge";
 import { MageStats } from "@/features/shared/mage-stats/MageStats";
 import { AsteriskIcon } from "./AsteriskIcon";
 import styles from "./MageTile.module.css";
@@ -14,6 +15,13 @@ interface MageTileProps {
    * What the mage already has: a draft, saved spellbooks, or null for nothing.
    */
   badge: MageBadge | null;
+  /**
+   * False when the player owns 0 copies of this mage's source product.
+   * The tile is still selectable — just visually dimmed with a label.
+   */
+  available?: boolean;
+  /** Flags a mage that was never printed or has no known source. */
+  status?: CardStatus;
   onSelect: (mage: Mage) => void;
   /** Opens the mage's saved spellbooks, from the badge when it counts them. */
   onOpenSaved: (mage: Mage) => void;
@@ -32,6 +40,8 @@ export const MageTile = ({
   mage,
   current,
   badge,
+  available = true,
+  status = "printed",
   onSelect,
   onOpenSaved,
 }: MageTileProps) => {
@@ -57,12 +67,19 @@ export const MageTile = ({
         // Named by the mage alone; what the badge means is its description.
         aria-label={mage.name}
         aria-describedby={badge === null ? undefined : descriptionId}
+        data-unavailable={!available}
         onClick={() => onSelect(mage)}
       >
         {image ? (
           <img className={styles.image} src={image} alt="" loading="lazy" />
         ) : null}
         <span className={styles.name}>{mage.name}</span>
+        <StatusBadge status={status} />
+        {available ? null : (
+          <span className={styles.unavailableLabel} aria-hidden={true}>
+            Not owned
+          </span>
+        )}
         {badge === null ? null : (
           <span id={descriptionId} hidden={true}>
             {badge.description}

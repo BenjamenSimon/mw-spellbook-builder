@@ -9,6 +9,7 @@ import {
 import { summarizeSpellbook } from "@/core/rules/validateSpellbook";
 import { cardsById, magesBySlug, spellbookMage } from "@/data/catalog";
 import { Catalog } from "@/features/catalog/Catalog";
+import { PlannerPanel } from "@/features/planner/PlannerPanel";
 import type { BuilderPanelProps } from "@/features/shared/builderPanelProps";
 import { useIsDesktop } from "@/features/shared/useMediaQuery";
 import { useStickyHeight } from "@/features/shared/useStickyHeight";
@@ -26,6 +27,7 @@ const TABS: Tab<BuilderTab>[] = [
   { id: "cards", label: "Cards" },
   { id: "spellbook", label: "Spellbook" },
   { id: "stats", label: "Stats" },
+  { id: "plan", label: "Plan" },
 ];
 
 /**
@@ -111,6 +113,9 @@ export const Builder = ({ tab }: { tab: BuilderTab }) => {
           ) : null}
           {tab === "stats" ? (
             <SpellbookStats spellbook={spellbook} mage={mage} />
+          ) : null}
+          {tab === "plan" ? (
+            <PlannerPanel spellbook={spellbook} mage={mage} />
           ) : null}
         </main>
       )}

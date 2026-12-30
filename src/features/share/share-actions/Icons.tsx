@@ -13,3 +13,19 @@ const COPY_PATH =
 
 /** Font Awesome "copy": two stacked pages. */
 export const CopyIcon = () => <FaIcon width={COPY_WIDTH} path={COPY_PATH} />;
+
+const DOWNLOAD_WIDTH = 512;
+const DOWNLOAD_PATH =
+  "M224 32h64v242l73-73 46 46-151 151-151-151 46-46 73 73zM64 424h384v56H64z";
+
+/** An arrow into a tray: save to a file. */
+export const DownloadIcon = () => (
+  <FaIcon width={DOWNLOAD_WIDTH} path={DOWNLOAD_PATH} />
+);
+
+const PRINT_WIDTH = 512;
+const PRINT_PATH =
+  "M128 32h256v96H128zM64 160h384v192h-64v-64H128v64H64zM160 320h192v160H160z";
+
+/** A printer. */
+export const PrintIcon = () => <FaIcon width={PRINT_WIDTH} path={PRINT_PATH} />;

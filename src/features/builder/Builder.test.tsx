@@ -32,7 +32,7 @@ describe("Builder stats tab below desktop", () => {
       .loadSpellbook({ ...smallSpellbook, counts: {} });
     renderAppAt("/wizard");
 
-    expect(tabNames()).toEqual(["Cards", "Spellbook", "Stats"]);
+    expect(tabNames()).toEqual(["Cards", "Spellbook", "Stats", "Plan"]);
 
     await userEvent.click(screen.getByRole("tab", { name: "Stats" }));
 
@@ -83,7 +83,7 @@ describe("Builder stats tab on desktop", () => {
   it("switches the spellbook column between spellbook and stats", async () => {
     renderAppAt("/wizard");
 
-    expect(tabNames()).toEqual(["Spellbook", "Stats"]);
+    expect(tabNames()).toEqual(["Spellbook", "Stats", "Plan"]);
     expect(screen.getByRole("tab", { name: "Spellbook" })).toHaveAttribute(
       "aria-selected",
       "true",

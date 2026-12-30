@@ -1,18 +1,20 @@
 import { type Tab, Tabs, tabPanelProps } from "@/components/tabs/Tabs";
 import type { BuilderTab } from "@/core/routing/builderPath";
 import type { SpellbookSummary } from "@/core/rules/validateSpellbook";
+import { PlannerPanel } from "@/features/planner/PlannerPanel";
 import type { BuilderPanelProps } from "@/features/shared/builderPanelProps";
 import { SpellbookPanel } from "@/features/spellbook-panel/SpellbookPanel";
 import { SpellbookStats } from "@/features/spellbook-stats/SpellbookStats";
 import styles from "./SpellbookColumn.module.css";
 
-type ColumnTab = Extract<BuilderTab, "spellbook" | "stats">;
+type ColumnTab = Exclude<BuilderTab, "cards">;
 
 const TAB_ID_PREFIX = "spellbook-column-tab";
 
 const TABS: Tab<ColumnTab>[] = [
   { id: "spellbook", label: "Spellbook" },
   { id: "stats", label: "Stats" },
+  { id: "plan", label: "Plan" },
 ];
 
 interface SpellbookColumnProps extends BuilderPanelProps {
@@ -31,7 +33,7 @@ export const SpellbookColumn = ({
   onShowTab,
   ...panelProps
 }: SpellbookColumnProps) => {
-  const activeTab: ColumnTab = tab === "stats" ? "stats" : "spellbook";
+  const activeTab: ColumnTab = tab === "cards" ? "spellbook" : tab;
 
   return (
     <aside className={styles.column} aria-label="Spellbook">
@@ -47,14 +49,21 @@ export const SpellbookColumn = ({
         className={styles.panel}
         {...tabPanelProps(TAB_ID_PREFIX, activeTab)}
       >
+        {activeTab === "spellbook" ? (
+          <SpellbookPanel {...panelProps} summary={summary} variant="column" />
+        ) : null}
         {activeTab === "stats" ? (
           <SpellbookStats
             spellbook={panelProps.spellbook}
             mage={panelProps.mage}
           />
-        ) : (
-          <SpellbookPanel {...panelProps} summary={summary} variant="column" />
-        )}
+        ) : null}
+        {activeTab === "plan" ? (
+          <PlannerPanel
+            spellbook={panelProps.spellbook}
+            mage={panelProps.mage}
+          />
+        ) : null}
       </div>
     </aside>
   );

@@ -1,0 +1,123 @@
+.dialog {
+  max-width: min(90vw, 480px);
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+.intro {
+  margin-block-end: var(--space-md);
+  color: var(--color-text-body);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+}
+
+.group {
+  margin-block-end: var(--space-md);
+}
+
+.groupLabel {
+  margin-block-end: var(--space-xs);
+  padding-bottom: var(--space-2xs);
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: var(--border-divider);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-2xs);
+}
+
+.row + .row {
+  border-top: var(--border-divider);
+}
+
+.productName {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-body);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.stepBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-md);
+  background: transparent;
+  border: var(--border-default);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color var(--duration-fast);
+}
+
+.stepBtn:disabled {
+  color: var(--color-disabled);
+  border-color: var(--color-border-disabled);
+  cursor: not-allowed;
+}
+
+.stepBtn:hover:not(:disabled) {
+  border-color: var(--color-border-hover);
+}
+
+.count {
+  min-width: 1.5rem;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.resetBtn {
+  display: block;
+  margin-block-start: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  background: none;
+  border: var(--border-default);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+.resetBtn:hover {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.hint {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted, #9a9a9a);
+  font-size: var(--font-size-sm);
+}
+
+.option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+
+.optionNote {
+  color: var(--color-text-muted, #9a9a9a);
+  font-size: var(--font-size-sm);
+}

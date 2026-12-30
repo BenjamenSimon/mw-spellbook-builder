@@ -1,0 +1,32 @@
+/* The spellbook building rules, above the letters. */
+.rules {
+  max-width: var(--reading-width);
+  margin: var(--space-md) auto 0;
+  padding: var(--space-sm);
+  background: var(--color-bg-tint);
+  border-left: var(--border-width-thick) solid var(--color-accent);
+}
+
+.summary {
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.list {
+  margin-top: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  color: var(--color-text-body);
+}
+
+.name {
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.source {
+  margin-top: var(--space-sm);
+  font-size: 0.75rem;
+}

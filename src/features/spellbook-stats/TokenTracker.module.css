@@ -1,0 +1,74 @@
+.tracker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-dim);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.2em 0.6em;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-surface-faint);
+  border: var(--border-default);
+  border-radius: var(--radius);
+}
+
+/* Always-needed tokens are shown with less visual weight. */
+.token[data-always="true"] {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular, 400);
+  border-style: dashed;
+}
+
+.picture {
+  display: block;
+  width: 3.25em;
+  height: 3.25em;
+  border-radius: 50%;
+}
+
+.zoom {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: zoom-in;
+}
+
+.dialog {
+  --dialog-width: 22rem;
+}
+
+.large {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.none {
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+}

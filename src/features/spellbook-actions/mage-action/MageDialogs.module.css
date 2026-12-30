@@ -1,0 +1,34 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-divider);
+}
+
+/* Room for a mage's name and its figures on one line. */
+.dialog {
+  --dialog-width: 28rem;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-xs) 0;
+  color: var(--color-text-strong);
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: var(--border-divider);
+  cursor: pointer;
+}
+
+.facts {
+  margin-left: auto;
+  color: var(--color-text-dim);
+  font-size: var(--font-size-sm);
+}
