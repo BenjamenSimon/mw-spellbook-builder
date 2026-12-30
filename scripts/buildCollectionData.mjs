@@ -95,6 +95,13 @@ const SEEN_IN_LG2_THREAD = new Set([
   "dfe3be2b-e227-4499-a23a-9bc779e849c0", // Voltaric Veil
 ]);
 
+// Cards on the Lost Grimoire Vol. 2 playtest card sheets (the "1.0 Wrap Up"
+// pack) that the spreadsheet does not mark as planned for it (#29).
+const ON_LG2_SHEETS = new Set([
+  "0e5f4d50-4db2-4fda-8f23-2c2c0369e54a", // Dig In
+  "a6ea76f6-55a4-4eb6-a354-110ded298275", // Remove Curse
+]);
+
 // Promo packs, and the cards each one held (issue #4). The lists were read
 // from the pages under `sources` on 21 December 2026. "confirmed" means two
 // independent pages give the same cards; "lead" means one page does, or only a
@@ -497,7 +504,7 @@ for (const card of cards) {
     stats.codeDisagrees.push(`${card.name}: copies ${sets.join("/")} vs code ${printedCode}`);
   }
 
-  let planned = isPlannedSet(octgnSet) || counts[LG2_INDEX] > 0;
+  let planned = isPlannedSet(octgnSet) || counts[LG2_INDEX] > 0 || ON_LG2_SHEETS.has(id);
   if (sets.length === 0 && !planned && SEEN_IN_LG2_THREAD.has(id)) {
     planned = true;
     source = "thread";
