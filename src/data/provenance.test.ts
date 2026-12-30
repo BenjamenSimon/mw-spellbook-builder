@@ -54,6 +54,16 @@ describe("card provenance", () => {
     });
   });
 
+  it("files the two hand-added playtest cards as concept", () => {
+    for (const name of ["Seismic Hammer", "Steam Elemental"]) {
+      expect(named(name)[0], name).toMatchObject({
+        sets: [],
+        plannedIn: ["Lost Grimoire Vol. 2"],
+        status: "concept",
+      });
+    }
+  });
+
   it("leaves no card unknown", () => {
     expect(cards.filter((card) => card.status === "unknown")).toEqual([]);
   });

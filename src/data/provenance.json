@@ -820,7 +820,9 @@
     "d0259ea7-fb69-4156-a3a1-a0f7d90c283d": {"sets":["Druid vs Necromancer"],"plannedIn":["Lost Grimoire Vol. 2"],"status":"printed","source":"copies","code":"DNC22"},
     "96c21a43-e794-4f23-9408-5c7f2523a4f6": {"sets":["Druid vs Necromancer"],"plannedIn":[],"status":"printed","source":"copies","code":"DNC23"},
     "da57df3c-1a95-48dd-a340-e304fb2d8bb7": {"sets":["Druid vs Necromancer"],"plannedIn":[],"status":"printed","source":"copies","code":"DNI06"},
-    "e91c66db-b4cc-4b38-8427-06dceb2103a0": {"sets":["Druid vs Necromancer"],"plannedIn":[],"status":"printed","source":"copies","code":"DNC24"}
+    "e91c66db-b4cc-4b38-8427-06dceb2103a0": {"sets":["Druid vs Necromancer"],"plannedIn":[],"status":"printed","source":"copies","code":"DNC24"},
+    "363d3ef7-8ae0-488c-991b-86812170cfa9": {"sets":[],"plannedIn":["Lost Grimoire Vol. 2"],"status":"concept","source":"none","code":""},
+    "aca97587-7d86-49a0-ab71-8436e39a7c72": {"sets":[],"plannedIn":["Lost Grimoire Vol. 2"],"status":"concept","source":"none","code":""}
   },
   "mages": {
     "4208e1b0-b570-42de-9e62-5ce15b97b91e": {"sets":["Core Set","Core Set (2015)"],"plannedIn":[],"status":"printed","source":"copies","code":""},
