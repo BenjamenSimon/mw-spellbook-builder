@@ -22,7 +22,7 @@ What it adds:
 
 All of this is on the `main` branch.
 
-To run it locally you need Node 24.21 or later. Then:
+To run it locally you need Node 26.15.1 or later. Then:
 
 ```sh
 npm install

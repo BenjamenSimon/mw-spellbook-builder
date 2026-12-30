@@ -51,9 +51,9 @@ export const AppFooter = () => {
             Wonders.
           </p>
           <p>
-            Mage Wars, the card names, card text, card and token images are
-            trademarks and copyrights of Arcane Wonders, used here only to help
-            players build their spellbooks.
+            Mage Wars, the card names, card text, card and token images and
+            rules wording are trademarks and copyrights of Arcane Wonders, used
+            here only to help players build their spellbooks.
           </p>
           <p>
             The card data and images come from the community OCTGN Mage Wars
@@ -63,7 +63,8 @@ export const AppFooter = () => {
           </p>
           <p>
             The rulebook, Codex and rules supplement are published by Arcane
-            Wonders on its own site; the links open them there.
+            Wonders on its own site; the links open them there. The errata and
+            clarifications shown on cards are quoted from the supplement.
           </p>
           <p>
             More about the game at{" "}
