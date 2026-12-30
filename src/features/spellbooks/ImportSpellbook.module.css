@@ -23,9 +23,9 @@
   padding: var(--space-2xs) var(--space-xs);
   color: var(--color-text-strong);
   font: inherit;
-  background: var(--color-surface-raised);
+  background: var(--color-surface-field);
   border: var(--border-default);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
 }
 
 .outcome {

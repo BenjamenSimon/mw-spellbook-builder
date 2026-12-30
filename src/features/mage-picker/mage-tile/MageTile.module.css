@@ -141,7 +141,7 @@
   transform: translateX(-50%);
   padding: 0.1em 0.5em;
   color: var(--color-text-strong);
-  font-size: var(--font-size-xs, 0.75rem);
+  font-size: 0.75rem;
   font-weight: var(--font-weight-semibold);
   background: var(--color-surface-scrim);
   border-radius: 3px;

@@ -31,9 +31,9 @@
   color: var(--color-text-strong);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  background: var(--color-surface-raised);
+  background: var(--color-surface-faint);
   border: var(--border-default);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
 }
 
 /* Always-needed tokens are shown with less visual weight. */
