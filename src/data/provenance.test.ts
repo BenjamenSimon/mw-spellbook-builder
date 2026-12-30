@@ -64,6 +64,15 @@ describe("card provenance", () => {
     }
   });
 
+  it("tags a printed card on the Lost Grimoire 2 card sheets as planned for it", () => {
+    for (const name of ["Dig In", "Remove Curse"]) {
+      expect(named(name)[0], name).toMatchObject({
+        status: "printed",
+        plannedIn: ["Lost Grimoire Vol. 2"],
+      });
+    }
+  });
+
   it("leaves no card unknown", () => {
     expect(cards.filter((card) => card.status === "unknown")).toEqual([]);
   });
