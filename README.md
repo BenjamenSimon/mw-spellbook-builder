@@ -2,7 +2,18 @@
 
 A phone-first spellbook builder for Mage Wars Arena, made for the cckarchev club. Pick a mage, build a 120-point spellbook from the full catalog, and share it as a link or as plain text for WhatsApp.
 
-It is a static site with no backend, live at [mw-spellbook-builder.cckarchev.ar](https://mw-spellbook-builder.cckarchev.ar). Everything is kept in the browser's `localStorage`: each mage has its own draft, saved on every change, and its own named spellbooks, saved from the actions under the spellbook header.
+It is a static site with no backend, live at [mw-spellbook-builder.cckarchev.ar](https://mw-spellbook-builder.cckarchev.ar). Everything is kept in the browser's `localStorage`: each mage has its own draft, saved on every change, and its own named spellbooks, saved from the actions under the spellbook header. The products you own and your planned openings are kept there too.
+
+## Features
+
+- **Collection.** Enter the products you own. Each card then shows how many copies you own and how many your spellbooks use, in red when you are short. Mages from products you do not own are dimmed on the mage picker, and the sets you own start selected in the Expansion filter.
+- **Spellbooks.** One dialog lists every mage's official and saved spellbooks. Each has a switch that counts it against your copies. Import one from a share link, code or `.txt` file, and save one as a `.txt` file from the Share menu.
+- **Another mage.** Take a spellbook's cards to another mage, with points worked out again. Cards that mage cannot use are marked and can be removed in one go.
+- **Card images.** Flick through a spellbook as images, grouped by type.
+- **Print or PDF.** The card list, then the planned openings, then the card images.
+- **Move planner.** The Plan tab walks through the opening rounds: two casts a round, with changes such as a Mana Crystal's channeling carried forward.
+- **Card data.** The sets each card appears in, whether it was printed, is a promo or is only a concept, and the official errata and clarifications.
+- **Card details.** A cost breakdown and keyword popups that stack. The Stats tab lists the tokens a spellbook needs.
 
 ## Stack
 
@@ -34,13 +45,13 @@ Requires Node 26.15 or later (`.node-version`).
 
 ## Project layout
 
-- `src/core/`: pure logic with its tests (rules, catalog search, share link, text export, drafts and saved spellbooks).
+- `src/core/`: pure logic with its tests (rules and ownership, catalog search, share link, text export, the move planner, drafts and saved spellbooks).
 - `src/features/`: screens and their components.
 - `src/components/`: shared UI primitives.
 - `src/layout/`: the app shell.
 - `src/theme/`: global styles and the app tokens. Breakpoints are the shared
   `@custom-media` queries from `@cckarchev/shared/breakpoints.css`.
-- `src/store/`: the spellbook store, which keeps the open spellbook in its mage's draft.
+- `src/store/`: the spellbook store, which keeps the open spellbook in its mage's draft, and the collection and display stores.
 - `scripts/`: the data pipeline.
 
 Imports inside one area are relative; imports that leave it use the `@/` alias for `src/`.
@@ -52,15 +63,23 @@ Imports inside one area are relative; imports that leave it use the `@/` alias f
 To regenerate them, put the community image pack at `raw-input/MW_Card_Image_Pack.o8c` (`raw-input/` is git-ignored). The script downloads the rest into the same folder when it is missing:
 
 - `mage-wars-3.1.4.1.nupkg`: the OCTGN module, from the OCTGN game feed.
-- `legacy-sets/`: the older set files, from [sIKE23/Mage-Wars](https://github.com/sIKE23/Mage-Wars), used for the expansion names.
+- `legacy-sets/`: the older set files, from [sIKE23/Mage-Wars](https://github.com/sIKE23/Mage-Wars). Their expansion labels end up in `cards.json`, but the app does not show them (see the next paragraphs).
 
 The script cuts the white or transparent frame some pack images have and rewrites every image, so a full run takes about a minute.
 
 Where the module's text disagrees with the card image (a missing attack bar, a misprinted trait), `scripts/lib/cardCorrections.ts` holds the fix, copied by hand from the image. The script stops if a correction no longer matches its card.
 
+Which sets a card appears in, and how many copies each product holds, come from sjsujt's community [Card List spreadsheet](https://boardgamegeek.com/files/thing/101721), not from the module. Put it at `raw-input/Mage_Wars_Arena__Card_List_v4.xlsx`, run `npm install`, then `npx tsx scripts/buildCollectionData.ts raw-input/Mage_Wars_Arena__Card_List_v4.xlsx`. That writes `src/data/collectionData.json` (copies per product, errata flags) and `src/data/provenance.json` (the products each card and mage appears in, whether it was ever printed, and for promo cards their category and the promo packs they came in). A card no source places in a product shows as Unknown set; a card only planned for the unreleased Lost Grimoire Vol. 2 is a concept.
+
+Errata and clarifications (`src/data/errata.json` and `src/data/clarifications.json`) come from Arcane Wonders' Rules and Codex Supplement: put it at `raw-input/Mage_Wars_Rules_Supplement.pdf`, then `npx tsx scripts/buildErrata.ts`, which needs `pdftotext`, from poppler-utils. The Supplement marks errata with a yellow highlight that the PDF's text does not carry, so the script holds the list of highlighted cards, and its report says where the spreadsheet disagrees.
+
 The glossary (`src/data/glossary.json`) comes from the Mage Wars Codex: put it at `raw-input/Mage_Wars_Codex.pdf`. The script reads it with `pdftohtml`, from poppler-utils, which tells the terms apart from their definitions by their font.
 
 The mages (`src/data/mages.ts`) are written by hand from each mage's stats card in the module. Each one names two cards, the mage picture for the table and the stats card, and the script extracts both images.
+
+The move planner's enchantment reveal costs (`src/data/plannerStats.json`) come from the module: `npx tsx scripts/buildPlannerData.ts`. Each mage's Life, printing and stat source are in `src/data/mageStats.json`.
+
+Token pictures (`public/tokens/`) are the module's marker images. `npx tsx scripts/buildTokenImages.ts` writes the ones listed in `src/core/stats/tokenPictures.ts`.
 
 The official spellbooks (`src/data/officialSpellbooks.json`) come from the module's `def/Decks/Official Spellbooks/` folder, one per mage, as card id to copies. Some decks list a card under the id of another printing, so the script matches each card by id first and then by its exact name among the Arena cards. It stops, naming the deck and the card, when a card or a mage does not match.
 
