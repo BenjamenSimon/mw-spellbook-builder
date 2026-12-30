@@ -17,7 +17,7 @@ export const cardCopyCounts: Record<string, number[]> = rawData.cardCopyCounts;
 /**
  * Card GUIDs (lowercase) that have official errata: the cards whose entries in
  * the Rules and Codex Supplement carry its yellow highlight. Generated, with
- * the wording, by scripts/buildErrata.mjs.
+ * the wording, by scripts/buildErrata.ts.
  */
 export const errataCardIds: Set<string> = new Set(
   Object.keys(errataData.notes),

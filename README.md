@@ -17,7 +17,7 @@ What it adds:
 - **Print or PDF.** "Print or PDF" in the Share menu lays out the card list and then the card images. Choose "Save as PDF" in the browser's print window.
 - **Move planner.** The Plan tab walks through your opening rounds: mana channels in, you pick two casts, and changes such as a Mana Crystal's channeling carry forward. Openings are kept with the spellbook in your browser.
 - **Card data.** A card shows the sets it appears in and whether it was printed, is a promo, or is only a concept for the unreleased Lost Grimoire Vol. 2. Each mage's Channeling comes from its rulebook or stats card, with a note under the stats card image when the image prints a different number.
-- **Errata and clarifications.** Cards that the official Rules Supplement marks as errata get a marker, and the Supplement's wording shows in their details. Its other clarifications show in a section of their own. Both are built from the Supplement by `scripts/buildErrata.mjs`.
+- **Errata and clarifications.** Cards that the official Rules Supplement marks as errata get a marker, and the Supplement's wording shows in their details. Its other clarifications show in a section of their own. Both are built from the Supplement by `scripts/buildErrata.ts`.
 - **Card details.** A cost breakdown, keyword popups that stack with a back button, a wider card popup in the grid view, and a list of the tokens a spellbook needs.
 
 All of this is on the `main` branch.
