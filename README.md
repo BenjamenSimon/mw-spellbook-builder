@@ -2,7 +2,7 @@
 
 A phone-first spellbook builder for Mage Wars Arena, made for the cckarchev club. Pick a mage, build a 120-point spellbook from the full catalog, and share it as a link or as plain text for WhatsApp.
 
-It is a static site with no backend, live at [mw-spellbook-builder.cckarchev.ar](https://mw-spellbook-builder.cckarchev.ar). Everything is kept in the browser's `localStorage`: each mage has its own draft, saved on every change, and its own named spellbooks, saved from the actions under the spellbook header.
+It is a static site with no backend, live at [mw-spellbook-builder.cckarchev.ar](https://mw-spellbook-builder.cckarchev.ar). Everything is kept in the browser's `localStorage`: each mage has its own draft, saved on every change, and its own named spellbooks, saved from the actions under the spellbook header. The products you own and your planned openings are kept there too.
 
 ## What is different in this fork
 
@@ -61,13 +61,13 @@ Requires Node 26.15 or later (`.node-version`).
 
 ## Project layout
 
-- `src/core/`: pure logic with its tests (rules, catalog search, share link, text export, drafts and saved spellbooks).
+- `src/core/`: pure logic with its tests (rules and ownership, catalog search, share link, text export, the move planner, drafts and saved spellbooks).
 - `src/features/`: screens and their components.
 - `src/components/`: shared UI primitives.
 - `src/layout/`: the app shell.
 - `src/theme/`: global styles and the app tokens. Breakpoints are the shared
   `@custom-media` queries from `@cckarchev/shared/breakpoints.css`.
-- `src/store/`: the spellbook store, which keeps the open spellbook in its mage's draft.
+- `src/store/`: the spellbook store, which keeps the open spellbook in its mage's draft, and the collection and display stores.
 - `scripts/`: the data pipeline.
 
 Imports inside one area are relative; imports that leave it use the `@/` alias for `src/`.
@@ -81,11 +81,13 @@ To regenerate them, put the community image pack at `raw-input/MW_Card_Image_Pac
 - `mage-wars-3.1.4.1.nupkg`: the OCTGN module, from the OCTGN game feed.
 - `legacy-sets/`: the older set files, from [sIKE23/Mage-Wars](https://github.com/sIKE23/Mage-Wars). Their expansion labels end up in `cards.json`, but the app does not show them (see the next paragraphs).
 
-Which sets a card appears in, and how many copies each product holds, come from sjsujt's community [Card List spreadsheet](https://boardgamegeek.com/files/thing/101721), not from the module. Put it at `raw-input/Mage_Wars_Arena__Card_List_v4.xlsx`, run `npm install`, then `npx tsx scripts/buildCollectionData.ts raw-input/Mage_Wars_Arena__Card_List_v4.xlsx`. That writes `src/data/collectionData.json` (copies per product, errata flags) and `src/data/provenance.json` (the products each card and mage appears in, whether it was ever printed, and for promo cards their category and the promo packs they came in). A card no source places in a product shows as Unknown set; a card only planned for the unreleased Lost Grimoire Vol. 2 is a concept.
-
 The script cuts the white or transparent frame some pack images have and rewrites every image, so a full run takes about a minute.
 
 Where the module's text disagrees with the card image (a missing attack bar, a misprinted trait), `scripts/lib/cardCorrections.ts` holds the fix, copied by hand from the image. The script stops if a correction no longer matches its card.
+
+Which sets a card appears in, and how many copies each product holds, come from sjsujt's community [Card List spreadsheet](https://boardgamegeek.com/files/thing/101721), not from the module. Put it at `raw-input/Mage_Wars_Arena__Card_List_v4.xlsx`, run `npm install`, then `npx tsx scripts/buildCollectionData.ts raw-input/Mage_Wars_Arena__Card_List_v4.xlsx`. That writes `src/data/collectionData.json` (copies per product, errata flags) and `src/data/provenance.json` (the products each card and mage appears in, whether it was ever printed, and for promo cards their category and the promo packs they came in). A card no source places in a product shows as Unknown set; a card only planned for the unreleased Lost Grimoire Vol. 2 is a concept.
+
+Errata and clarifications (`src/data/errata.json` and `src/data/clarifications.json`) come from Arcane Wonders' Rules and Codex Supplement: put it at `raw-input/Mage_Wars_Rules_Supplement.pdf`, then `npx tsx scripts/buildErrata.ts`, which needs `pdftotext`, from poppler-utils. The Supplement marks errata with a yellow highlight that the PDF's text does not carry, so the script holds the list of highlighted cards, and its report says where the spreadsheet disagrees.
 
 The glossary (`src/data/glossary.json`) comes from the Mage Wars Codex: put it at `raw-input/Mage_Wars_Codex.pdf`. The script reads it with `pdftohtml`, from poppler-utils, which tells the terms apart from their definitions by their font.
 
