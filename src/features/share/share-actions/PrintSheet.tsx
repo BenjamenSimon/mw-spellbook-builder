@@ -4,11 +4,14 @@ import {
   type SpellbookGroup,
   spellbookGroups,
 } from "@/core/catalog/spellbookGroups";
+import { openingsToPrint, readPlans } from "@/core/persistence/plans";
+import { savedSpellbookKey } from "@/core/persistence/savedSpellbooks";
 import type { Mage, Spellbook } from "@/core/rules/types";
 import type { SpellbookSummary } from "@/core/rules/validateSpellbook";
 import { spellbookProblems } from "@/core/share-link/spellbookNotes";
 import { plural } from "@/core/text/plural";
 import { cardsById } from "@/data/catalog";
+import { PrintOpenings } from "./PrintOpenings";
 import styles from "./PrintSheet.module.css";
 
 interface PrintSheetProps {
@@ -104,8 +107,8 @@ const CardPictures = ({ groups }: { groups: SpellbookGroup[] }) => (
 );
 
 /**
- * The spellbook laid out for paper or a PDF: the list first, then the card
- * images. It is not seen on screen.
+ * The spellbook laid out for paper or a PDF: the list first, then the planned
+ * openings, then the card images. It is not seen on screen.
  */
 export const PrintSheet = ({
   spellbook,
@@ -117,6 +120,7 @@ export const PrintSheet = ({
   const title = name ? `${name} - ${mage.name}` : `${mage.name} spellbook`;
   const sheet = usePrintWindow(title, onDone);
   const groups = spellbookGroups(spellbook, mage, cardsById);
+  const plans = readPlans(savedSpellbookKey(mage.id, name ?? ""));
   const problems = spellbookProblems(
     summary.issues,
     mage,
@@ -134,6 +138,7 @@ export const PrintSheet = ({
         <p key={problem}>{problem}</p>
       ))}
       <CardList groups={groups} />
+      <PrintOpenings openings={openingsToPrint(plans)} />
       <CardPictures groups={groups} />
     </div>,
     document.body,

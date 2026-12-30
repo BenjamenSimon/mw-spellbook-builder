@@ -72,6 +72,16 @@ export const emptyRound = (id: number): Round => ({
   mana: 0,
 });
 
+/** Whether the round casts nothing and changes nothing. */
+export const isIdleRound = ({
+  casts,
+  channeling,
+  life,
+  mana,
+}: Round): boolean =>
+  casts.every((cast) => cast.cardId === null && cast.cost === 0) &&
+  [channeling, life, mana].every((change) => change === 0);
+
 /**
  * Plays the rounds through: each channels mana, pays for its casts, then
  * applies its effects, which the next round starts from.

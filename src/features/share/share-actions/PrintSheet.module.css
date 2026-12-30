@@ -46,6 +46,35 @@
     gap: 3mm;
   }
 
+  .openings {
+    margin-top: 6mm;
+  }
+
+  .openings h2 {
+    font-size: 11pt;
+  }
+
+  .opening {
+    break-inside: avoid;
+    margin-top: 3mm;
+  }
+
+  .opening h3 {
+    font-size: 10pt;
+  }
+
+  .opening table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .opening :is(th, td) {
+    border: 1px solid #999;
+    padding: 1mm 2mm;
+    text-align: left;
+    vertical-align: top;
+  }
+
   .pictures {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(42mm, 1fr));
