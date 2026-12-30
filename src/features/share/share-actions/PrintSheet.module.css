@@ -64,7 +64,9 @@
   }
 
   .opening table {
-    width: 100%;
+    /* A pixel in from each side, or the outer border is cut off on paper. */
+    width: calc(100% - 2px);
+    margin-inline: 1px;
     border-collapse: collapse;
   }
 
