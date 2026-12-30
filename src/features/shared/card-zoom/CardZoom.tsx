@@ -6,19 +6,23 @@ interface CardZoomProps {
   title: string;
   image: string;
   alt: string;
+  /** A short note under the image. */
+  caption?: string;
   /** A wall card, printed sideways. */
   landscape?: boolean;
   onClose: () => void;
 }
 
 /**
- * A card image at its full size, in a dialog closed with the X in its corner.
+ * A card image at its full size, with an optional note under it, in a dialog
+ * closed with the X in its corner.
  */
 export const CardZoom = ({
   open,
   title,
   image,
   alt,
+  caption,
   landscape = false,
   onClose,
 }: CardZoomProps) => (
@@ -35,5 +39,6 @@ export const CardZoom = ({
       alt={alt}
       data-landscape={landscape}
     />
+    {caption ? <p className={styles.caption}>{caption}</p> : null}
   </Dialog>
 );

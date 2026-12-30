@@ -6,11 +6,30 @@ import {
   writeCurrentMageId,
   writeDraft,
 } from "@/core/persistence/drafts";
-import { saveSpellbook } from "@/core/persistence/savedSpellbooks";
+import { carryPlans } from "@/core/persistence/plans";
+import {
+  savedSpellbookKey,
+  saveSpellbook,
+} from "@/core/persistence/savedSpellbooks";
 import { emptySpellbook } from "@/core/rules/spellbookChanges";
 import type { Spellbook } from "@/core/rules/types";
 import { canAddCopy } from "@/core/rules/validateSpellbook";
 import { cardsById, spellbookMage } from "@/data/catalog";
+import { useCollectionStore } from "./useCollectionStore";
+
+/**
+ * A spellbook saved over keeps deducting, now with what it holds; one saved
+ * under another name takes its openings with it.
+ */
+const followSave = (
+  name: string,
+  before: string | null,
+  { mageId, counts }: Spellbook,
+) => {
+  const key = savedSpellbookKey(mageId, name);
+  useCollectionStore.getState().refreshDeducted(key, counts);
+  carryPlans(savedSpellbookKey(mageId, before ?? ""), key);
+};
 
 interface SpellbookStore {
   /**
@@ -137,6 +156,7 @@ export const createSpellbookStore = () => {
         return false;
       }
 
+      followSave(name, get().name, spellbook);
       set({ name, savedRevision: savedRevision + 1 });
 
       return true;

@@ -12,7 +12,7 @@ import { useViewMode } from "@/features/shared/view-switch/useViewMode";
 import { ViewSwitch } from "@/features/shared/view-switch/ViewSwitch";
 import styles from "./Catalog.module.css";
 import { FilterBar } from "./filter-bar/FilterBar";
-import { useCatalogCards } from "./useCatalogCards";
+import { useCatalogCards, useLegalCards } from "./useCatalogCards";
 import { useCatalogFilters } from "./useCatalogFilters";
 
 /**
@@ -26,7 +26,7 @@ const inSpellbookLabel = (
     return undefined;
   }
 
-  return `${spellbookGroup.copies} in spellbook · ${spellbookGroup.points} pts`;
+  return `${spellbookGroup.copies} in spellbook · ${plural(spellbookGroup.points, "pt", "pts")}`;
 };
 
 /**
@@ -36,11 +36,16 @@ const inSpellbookLabel = (
  */
 export const Catalog = memo(
   ({ spellbook, mage, onAdd, onRemove }: BuilderPanelProps) => {
+    const { legalCards, options } = useLegalCards(mage);
     const { filters, setQuery, toggle, setScope, clearChips } =
-      useCatalogFilters(mage);
+      useCatalogFilters(mage, options.expansions);
     const { view, setView } = useViewMode("catalog");
-    const { legalCards, options, shownCards, groups, spellbookGroupsByType } =
-      useCatalogCards(spellbook, mage, filters);
+    const { shownCards, groups, spellbookGroupsByType } = useCatalogCards(
+      spellbook,
+      mage,
+      filters,
+      legalCards,
+    );
 
     // Collapsed to browse by type; open while searching or filtering, so the
     // matches show.

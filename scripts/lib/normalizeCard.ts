@@ -1,6 +1,6 @@
 import { cardCode } from "@/core/catalog/cardImage";
 import {
-  type Card,
+  type GeneratedCard as Card,
   type CardType,
   type Format,
   SCHOOLS,

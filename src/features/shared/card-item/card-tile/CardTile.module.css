@@ -32,7 +32,18 @@
   width: 100%;
 }
 
+/* Reset button chrome so the image fills its container exactly. */
+.imageButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 .image {
+  display: block;
   width: 100%;
 }
 
@@ -77,6 +88,12 @@
 
 .problem {
   color: var(--color-error);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* "5 owned (3 used)" under the stepper. */
+.ownership {
   font-size: var(--font-size-sm);
   text-align: center;
 }

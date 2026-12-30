@@ -1,0 +1,48 @@
+[
+  {
+    "id": "363d3ef7-8ae0-488c-991b-86812170cfa9",
+    "code": "363d3ef7",
+    "name": "Seismic Hammer",
+    "type": "Equipment",
+    "subtypes": ["Martial"],
+    "schoolMode": "and",
+    "schools": [{ "school": "Earth", "level": 2 }],
+    "traits": [],
+    "onlyFor": null,
+    "format": "arena",
+    "manaCost": "7",
+    "action": "Quick",
+    "range": "0-2",
+    "target": "Mage",
+    "effect": "As a full action you may target a conjuration in a zone with no enemy guards in it at range 0-1. You may push your mage one space towards the conjuration. If you are then at melee range to that conjuration, then you must melee attack that conjuration using Pulsing Blow and add 3 dice to that attack.",
+    "attackBar": "Pulsating Blow\nQuick | Melee | 4d6 | d12 9+ = Daze",
+    "abilityBar": "",
+    "image": "/cards/363d3ef7.webp",
+    "landscape": false
+  },
+  {
+    "id": "aca97587-7d86-49a0-ab71-8436e39a7c72",
+    "code": "aca97587",
+    "name": "Steam Elemental",
+    "type": "Creature",
+    "subtypes": ["Elemental", "Flame", "Hydro"],
+    "schoolMode": "or",
+    "schools": [
+      { "school": "Fire", "level": 2 },
+      { "school": "Air", "level": 2 },
+      { "school": "Water", "level": 2 }
+    ],
+    "traits": ["Incorporeal", "Nonliving"],
+    "onlyFor": null,
+    "format": "arena",
+    "manaCost": "10",
+    "action": "Full",
+    "range": "0-0",
+    "target": "Zone",
+    "effect": "",
+    "attackBar": "Steam Blast\nQuick | Melee | 3d6 | d12 8+ = Stagger | Ethereal",
+    "abilityBar": "Dissipate Steam\nFull | Ranged 0-0\nUntil this creature's next action, or when it is destroyed, objects in this zone gain the Obscured trait.",
+    "image": "/cards/aca97587.webp",
+    "landscape": false
+  }
+]

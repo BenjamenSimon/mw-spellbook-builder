@@ -62,6 +62,16 @@ describe("card data integrity", () => {
     expect(missing.map((card) => card.name)).toEqual([]);
   });
 
+  it("reads Steam Elemental as level 2 in Fire, Air or Water", () => {
+    const steam = cards.find((card) => card.name === "Steam Elemental");
+    const level = 2;
+
+    expect(steam?.schoolMode).toBe("or");
+    expect(steam?.schools).toEqual(
+      ["Fire", "Air", "Water"].map((school) => ({ school, level })),
+    );
+  });
+
   it("prints the double Corrode of Acid Ball, which the module drops", () => {
     const acidBall = cards.find((card) => card.name === "Acid Ball");
 
@@ -91,12 +101,27 @@ describe("mage data integrity", () => {
     expect(magesById.size).toBe(mages.length);
   });
 
-  it("gives every mage a channeling", () => {
-    const arenaChanneling = 10;
+  it("gives each mage the channeling its rulebook or stats card gives", () => {
+    const high = 10;
+    const low = 9;
+    const lowChanneling = new Set([
+      "warlock",
+      "adramelech-warlock",
+      "beastmaster",
+      "johktari-beastmaster",
+      "priest",
+      "druid",
+      "warlord",
+      "anvil-throne-warlord",
+      "siren",
+      "paladin",
+    ]);
 
-    expect(mages.every((mage) => mage.channeling === arenaChanneling)).toBe(
-      true,
-    );
+    for (const mage of mages) {
+      expect(mage.channeling, mage.id).toBe(
+        lowChanneling.has(mage.id) ? low : high,
+      );
+    }
   });
 
   it("has an image file for every mage card", () => {

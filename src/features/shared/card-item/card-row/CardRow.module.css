@@ -4,7 +4,6 @@
   border-bottom: var(--border-divider);
 }
 
-/* Before the in-spellbook wash, which wins on the same specificity. */
 .row:nth-child(even) {
   background: var(--color-surface-faint);
 }
@@ -39,18 +38,40 @@
   outline-offset: calc(-1 * var(--focus-ring-offset));
 }
 
-/* Larger than the details line below it. */
+/* The name, with its errata and clarification markers beside it. */
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 .name {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
 }
 
+/* The details line: the text gives way with an ellipsis before the owned count
+   does. */
 .details {
+  display: flex;
+  gap: var(--space-xs);
   overflow: hidden;
   color: var(--color-text-dim);
   font-size: var(--font-size-sm);
+}
+
+.detailsText {
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* The owned line keeps to one line beside the details; under a grid tile it
+   may wrap. */
+.ownership {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .points {
@@ -79,8 +100,6 @@
   width: var(--card-full-width);
 }
 
-/* A sideways card gives up width to the text on a narrow screen, down to an
-   upright card's width. */
 .imageButton[data-landscape="true"] {
   flex-shrink: 1;
   width: var(--card-full-width-landscape);
@@ -122,4 +141,85 @@
 .problem {
   color: var(--color-error);
   font-size: var(--font-size-sm);
+}
+
+/* Errata badge shown when a card has known official errata. */
+.errataBadge {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  color: var(--color-text-strong);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  background: color-mix(in srgb, var(--color-gold, goldenrod) 20%, transparent);
+  border: 1px solid var(--color-gold, goldenrod);
+  border-radius: 3px;
+}
+
+/* What the Supplement says about a card: errata beside a gold rule,
+   clarifications beside a teal one. */
+.notes {
+  --notes-colour: var(--color-gold, goldenrod);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-inline-start: var(--space-sm);
+  border-inline-start: var(--border-width-thick) solid var(--notes-colour);
+}
+
+.notes[data-kind="clarification"] {
+  --notes-colour: var(--color-teal);
+}
+
+.notesHeading {
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.noteText {
+  color: var(--color-text-body);
+}
+
+.notesMore > summary {
+  color: var(--color-text-dim);
+  cursor: pointer;
+}
+
+.notesMore > .noteText {
+  margin-top: var(--space-xs);
+}
+
+.notesSource {
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+}
+
+/* Cost breakdown shown when a mage is selected. */
+.costBreakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.costCharge {
+  display: block;
+}
+
+.costLabel {
+  color: var(--color-text-dim);
+}
+
+.costTotal {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+  border-top: var(--border-default);
+  padding-top: 0.15em;
+  margin-top: 0.1em;
 }

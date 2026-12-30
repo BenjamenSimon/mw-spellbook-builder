@@ -1,5 +1,5 @@
 import { magesById } from "@/data/catalog";
-import { mageImage, mageStatsImage } from "./mageImage";
+import { mageImage, mageStatsImage, mageStatsNote } from "./mageImage";
 
 describe("mageImage", () => {
   it("points at the mage card image by its code", () => {
@@ -28,5 +28,21 @@ describe("mageStatsImage", () => {
     expect(
       wizard && mageStatsImage({ ...wizard, statsCardId: null }),
     ).toBeNull();
+  });
+});
+
+describe("mageStatsNote", () => {
+  it("is null when the card image prints the mage's Channeling", () => {
+    const wizard = magesById.get("wizard");
+
+    expect(wizard && mageStatsNote(wizard)).toBeNull();
+  });
+
+  it("says what the card image prints when it differs", () => {
+    const beastmaster = magesById.get("beastmaster");
+    const note = beastmaster && mageStatsNote(beastmaster);
+
+    expect(note).toContain("prints Channeling 10");
+    expect(note).toContain("give 9");
   });
 });

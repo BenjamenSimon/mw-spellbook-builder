@@ -1,4 +1,4 @@
-export type BuilderTab = "cards" | "spellbook" | "stats";
+export type BuilderTab = "cards" | "spellbook" | "stats" | "plan";
 
 /** The mage picker, at the root of the app. */
 export const PICKER_PATH = "/";
@@ -8,6 +8,9 @@ export const SPELLBOOK_SEGMENT = "spellbook";
 
 /** The path segment that opens the Stats tab under a mage's path. */
 export const STATS_SEGMENT = "stats";
+
+/** The path segment that opens the Plan tab under a mage's path. */
+export const PLAN_SEGMENT = "plan";
 
 // Accents come apart into a letter plus a combining mark, which the next step
 // drops.
@@ -31,6 +34,7 @@ const TAB_SEGMENTS: Record<BuilderTab, string | null> = {
   cards: null,
   spellbook: SPELLBOOK_SEGMENT,
   stats: STATS_SEGMENT,
+  plan: PLAN_SEGMENT,
 };
 
 /**

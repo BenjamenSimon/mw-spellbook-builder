@@ -1,5 +1,8 @@
 import { Dialog } from "@/components/dialog/Dialog";
-import type { SavedSpellbook } from "@/core/persistence/savedSpellbooks";
+import {
+  OFFICIAL_SPELLBOOK_NAME as OFFICIAL_ROW_NAME,
+  type SavedSpellbook,
+} from "@/core/persistence/savedSpellbooks";
 import type { Spellbook } from "@/core/rules/types";
 import styles from "./LoadDialog.module.css";
 import { SavedSpellbookRow } from "./saved-spellbook-row/SavedSpellbookRow";
@@ -7,7 +10,6 @@ import { SavedSpellbookRow } from "./saved-spellbook-row/SavedSpellbookRow";
 const DEFAULT_TITLE = "Saved spellbooks";
 const OFFICIAL_HEADING = "Official";
 const SAVED_HEADING = "Saved";
-const OFFICIAL_ROW_NAME = "Official spellbook";
 
 interface LoadDialogProps {
   open: boolean;
