@@ -62,6 +62,16 @@ describe("card data integrity", () => {
     expect(missing.map((card) => card.name)).toEqual([]);
   });
 
+  it("reads Steam Elemental as level 2 in Fire, Air or Water", () => {
+    const steam = cards.find((card) => card.name === "Steam Elemental");
+    const level = 2;
+
+    expect(steam?.schoolMode).toBe("or");
+    expect(steam?.schools).toEqual(
+      ["Fire", "Air", "Water"].map((school) => ({ school, level })),
+    );
+  });
+
   it("prints the double Corrode of Acid Ball, which the module drops", () => {
     const acidBall = cards.find((card) => card.name === "Acid Ball");
 

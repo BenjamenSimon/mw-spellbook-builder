@@ -346,8 +346,10 @@ for (const row of statsRows.slice(2)) {
   noteCode(clean(row[iCode]), clean(row[iStatsName]));
 }
 
-// --- Load cards.json ---
-const cards = JSON.parse(readFileSync("src/data/cards.json", "utf8"));
+// --- Load the app's cards: the generated ones and the hand-added ones ---
+const cards = ["src/data/cards.json", "src/data/addedCards.json"].flatMap((file) =>
+  JSON.parse(readFileSync(file, "utf8")),
+);
 console.log(`Cards in app: ${cards.length}`);
 
 // --- All Cards sheet: one row per OCTGN id, copies per product ---
